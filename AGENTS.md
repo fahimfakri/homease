@@ -48,4 +48,5 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 ## Project Rules
 
 - This app runs on SQL Server (pdo_sqlsrv), which returns bigint IDs as strings. Every model must cast foreign keys and IDs to `integer` and booleans to `boolean`. Never use strict `===` on raw database IDs; use `$model->is()` or casts. After building a feature, verify it against the real SQL Server database, not only the SQLite tests.
+- Never change the password, email or data of existing real user accounts. For testing, create temporary test accounts (e.g. test-*@homease.test), and delete them and their data when finished.
 </laravel-boost-guidelines>

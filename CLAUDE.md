@@ -68,6 +68,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 - This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
 - This app runs on SQL Server (pdo_sqlsrv), which returns bigint IDs as strings. Every model must cast foreign keys and IDs to `integer` and booleans to `boolean`. Never use strict `===` on raw database IDs; use `$model->is()` or casts. After building a feature, verify it against the real SQL Server database, not only the SQLite tests.
+- Never change the password, email or data of existing real user accounts. For testing, create temporary test accounts (e.g. test-*@homease.test), and delete them and their data when finished.
 
 ## Artisan
 
