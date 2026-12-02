@@ -45,4 +45,9 @@ class User extends Authenticatable
     {
         return $this->role === Roles::ADMIN;
     }
+
+    public function properties()
+    {
+        return $this->hasMany(Property::class, 'landlord_id');
+    }
 }

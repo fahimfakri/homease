@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\ListingVerificationController;
+use App\Http\Controllers\Landlord\PropertyController;
+use App\Http\Controllers\Landlord\PropertyImageController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +22,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/admin/dashboard', function () {
         return view('dashboard', ['roleArea' => 'admin']);
     })->middleware('role:admin')->name('admin.dashboard');
+
+    Route::middleware('role:landlord')->prefix('landlord')->group(function () {
+        Route::resource('properties', PropertyController::class)
+            ->except(['show'])
+            ->names('landlord.properties');
+
+        Route::delete('/property-images/{image}', [PropertyImageController::class, 'destroy'])
+            ->name('landlord.property-images.destroy');
+    });
+
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
+        Route::get('/verifications', [ListingVerificationController::class, 'index'])
+            ->name('admin.verifications.index');
+        Route::post('/verifications/{property}/approve', [ListingVerificationController::class, 'approve'])
+            ->name('admin.verifications.approve');
+        Route::post('/verifications/{property}/reject', [ListingVerificationController::class, 'reject'])
+            ->name('admin.verifications.reject');
+    });
 });
 
 Route::middleware('auth')->group(function () {

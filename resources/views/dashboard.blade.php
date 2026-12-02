@@ -1,3 +1,13 @@
+@php
+    $user = auth()->user();
+    $isLandlord = $user->isLandlord();
+    $isAdmin = $user->isAdmin();
+
+    $myListings = $isLandlord ? $user->properties()->count() : null;
+    $pendingVerification = $isLandlord ? $user->properties()->where('is_verified', false)->count() : null;
+    $listingsToVerify = $isAdmin ? \App\Models\Property::where('is_verified', false)->count() : null;
+@endphp
+
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-brand-navy leading-tight">
@@ -11,13 +21,13 @@
                 <div class="p-6 sm:p-8">
                     <div class="flex items-center gap-4">
                         <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-teal text-white text-xl font-bold">
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            {{ strtoupper(substr($user->name, 0, 1)) }}
                         </span>
                         <div>
-                            <h1 class="text-2xl font-bold text-brand-navy">{{ __('Welcome, :name', ['name' => auth()->user()->name]) }}</h1>
+                            <h1 class="text-2xl font-bold text-brand-navy">{{ __('Welcome, :name', ['name' => $user->name]) }}</h1>
                             <p class="mt-1 text-sm">
                                 <span class="inline-flex items-center rounded-full bg-teal-50 px-3 py-1 font-semibold text-xs text-brand-teal uppercase tracking-wider">
-                                    {{ __(ucfirst(auth()->user()->role)) }}
+                                    {{ __(ucfirst($user->role)) }}
                                 </span>
                             </p>
                         </div>
@@ -28,6 +38,35 @@
                     </p>
                 </div>
             </div>
+
+            @if ($isLandlord)
+                <div class="mt-6 grid gap-6 sm:grid-cols-2">
+                    <a href="{{ route('landlord.properties.index') }}"
+                       class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100 p-6 hover:border-brand-teal transition">
+                        <p class="text-3xl font-extrabold text-brand-navy">{{ $myListings }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-600">{{ __('My listings') }}</p>
+                        <p class="mt-3 text-sm font-medium text-brand-teal">{{ __('Manage my listings') }} &rarr;</p>
+                    </a>
+
+                    <a href="{{ route('landlord.properties.index') }}"
+                       class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100 p-6 hover:border-brand-teal transition">
+                        <p class="text-3xl font-extrabold {{ $pendingVerification > 0 ? 'text-brand-orange' : 'text-brand-navy' }}">{{ $pendingVerification }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-600">{{ __('Pending verification') }}</p>
+                        <p class="mt-3 text-sm font-medium text-brand-teal">{{ __('Check my verification status') }} &rarr;</p>
+                    </a>
+                </div>
+            @endif
+
+            @if ($isAdmin)
+                <div class="mt-6 grid gap-6 sm:grid-cols-2">
+                    <a href="{{ route('admin.verifications.index') }}"
+                       class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100 p-6 hover:border-brand-teal transition">
+                        <p class="text-3xl font-extrabold {{ $listingsToVerify > 0 ? 'text-brand-orange' : 'text-brand-navy' }}">{{ $listingsToVerify }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-600">{{ __('Listings to verify') }}</p>
+                        <p class="mt-3 text-sm font-medium text-brand-teal">{{ __('Review pending listings') }} &rarr;</p>
+                    </a>
+                </div>
+            @endif
         </div>
     </div>
 </x-app-layout>

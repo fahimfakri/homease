@@ -18,6 +18,18 @@
                     <x-nav-link :href="route(App\Support\Roles::dashboardRoute(auth()->user()->role))" :active="request()->routeIs('*dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+
+                    @if (auth()->user()->isLandlord())
+                        <x-nav-link :href="route('landlord.properties.index')" :active="request()->routeIs('landlord.properties.*')">
+                            {{ __('My Listings') }}
+                        </x-nav-link>
+                    @endif
+
+                    @if (auth()->user()->isAdmin())
+                        <x-nav-link :href="route('admin.verifications.index')" :active="request()->routeIs('admin.verifications.*')">
+                            {{ __('Listings to Verify') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -78,6 +90,18 @@
             <x-responsive-nav-link :href="route(App\Support\Roles::dashboardRoute(auth()->user()->role))" :active="request()->routeIs('*dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+
+            @if (auth()->user()->isLandlord())
+                <x-responsive-nav-link :href="route('landlord.properties.index')" :active="request()->routeIs('landlord.properties.*')">
+                    {{ __('My Listings') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if (auth()->user()->isAdmin())
+                <x-responsive-nav-link :href="route('admin.verifications.index')" :active="request()->routeIs('admin.verifications.*')">
+                    {{ __('Listings to Verify') }}
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->
