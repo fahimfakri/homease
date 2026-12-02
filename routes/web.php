@@ -4,11 +4,16 @@ use App\Http\Controllers\Admin\ListingVerificationController;
 use App\Http\Controllers\Landlord\PropertyController;
 use App\Http\Controllers\Landlord\PropertyImageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Public\PropertyController as PublicPropertyController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [PublicPropertyController::class, 'home'])->name('home');
+
+Route::get('/properties', [PublicPropertyController::class, 'index'])->name('properties.index');
+
+Route::get('/properties/{property}', [PublicPropertyController::class, 'show'])
+    ->whereNumber('property')
+    ->name('properties.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/tenant/dashboard', function () {

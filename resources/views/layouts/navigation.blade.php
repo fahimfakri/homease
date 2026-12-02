@@ -5,7 +5,7 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route(App\Support\Roles::dashboardRoute(auth()->user()->role) ?? 'login') }}" class="flex items-center gap-2">
+                    <a href="{{ auth()->check() ? route(App\Support\Roles::dashboardRoute(auth()->user()->role)) : route('home') }}" class="flex items-center gap-2">
                         <svg class="w-8 h-8 text-brand-teal" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.95-8.25c.46-.42 1.14-.42 1.6 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
                         </svg>
@@ -15,27 +15,34 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route(App\Support\Roles::dashboardRoute(auth()->user()->role))" :active="request()->routeIs('*dashboard')">
-                        {{ __('Dashboard') }}
+                    <x-nav-link :href="route('properties.index')" :active="request()->routeIs('properties.index')">
+                        {{ __('Find a home') }}
                     </x-nav-link>
 
-                    @if (auth()->user()->isLandlord())
-                        <x-nav-link :href="route('landlord.properties.index')" :active="request()->routeIs('landlord.properties.*')">
-                            {{ __('My Listings') }}
+                    @if (auth()->check())
+                        <x-nav-link :href="route(App\Support\Roles::dashboardRoute(auth()->user()->role))" :active="request()->routeIs('*dashboard')">
+                            {{ __('Dashboard') }}
                         </x-nav-link>
-                    @endif
 
-                    @if (auth()->user()->isAdmin())
-                        <x-nav-link :href="route('admin.verifications.index')" :active="request()->routeIs('admin.verifications.*')">
-                            {{ __('Listings to Verify') }}
-                        </x-nav-link>
+                        @if (auth()->user()->isLandlord())
+                            <x-nav-link :href="route('landlord.properties.index')" :active="request()->routeIs('landlord.properties.*')">
+                                {{ __('My Listings') }}
+                            </x-nav-link>
+                        @endif
+
+                        @if (auth()->user()->isAdmin())
+                            <x-nav-link :href="route('admin.verifications.index')" :active="request()->routeIs('admin.verifications.*')">
+                                {{ __('Listings to Verify') }}
+                            </x-nav-link>
+                        @endif
                     @endif
                 </div>
             </div>
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
+                @if (auth()->check())
+                    <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-full text-gray-600 bg-white hover:text-brand-teal focus:outline-none transition ease-in-out duration-150">
                             <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-brand-teal text-white font-semibold text-sm me-2">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
@@ -47,29 +54,37 @@
                                 </svg>
                             </div>
                         </button>
-                    </x-slot>
+                        </x-slot>
 
-                    <x-slot name="content">
-                        <div class="px-3 py-2 text-xs text-gray-500 uppercase tracking-wider">
-                            {{ __(ucfirst(Auth::user()->role)) }}
-                        </div>
+                        <x-slot name="content">
+                            <div class="px-3 py-2 text-xs text-gray-500 uppercase tracking-wider">
+                                {{ __(ucfirst(Auth::user()->role)) }}
+                            </div>
 
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                            <x-dropdown-link :href="route('profile.edit')">
+                                {{ __('Profile') }}
                             </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
+
+                            <!-- Authentication -->
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+
+                                <x-dropdown-link :href="route('logout')"
+                                        onclick="event.preventDefault();
+                                                    this.closest('form').submit();">
+                                    {{ __('Log Out') }}
+                                </x-dropdown-link>
+                            </form>
+                        </x-slot>
+                    </x-dropdown>
+                @else
+                    <a href="{{ route('login') }}" class="inline-flex items-center min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold text-brand-teal hover:text-brand-teal-dark transition">
+                        {{ __('Log in') }}
+                    </a>
+                    <a href="{{ route('register') }}" class="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-orange hover:bg-brand-orange-dark transition">
+                        {{ __('Sign up') }}
+                    </a>
+                @endif
             </div>
 
             <!-- Hamburger -->
@@ -87,46 +102,63 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open }" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route(App\Support\Roles::dashboardRoute(auth()->user()->role))" :active="request()->routeIs('*dashboard')">
-                {{ __('Dashboard') }}
+            <x-responsive-nav-link :href="route('properties.index')" :active="request()->routeIs('properties.index')">
+                {{ __('Find a home') }}
             </x-responsive-nav-link>
 
-            @if (auth()->user()->isLandlord())
-                <x-responsive-nav-link :href="route('landlord.properties.index')" :active="request()->routeIs('landlord.properties.*')">
-                    {{ __('My Listings') }}
-                </x-responsive-nav-link>
-            @endif
-
-            @if (auth()->user()->isAdmin())
-                <x-responsive-nav-link :href="route('admin.verifications.index')" :active="request()->routeIs('admin.verifications.*')">
-                    {{ __('Listings to Verify') }}
-                </x-responsive-nav-link>
-            @endif
-        </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-brand-navy">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-brand-teal">{{ __(ucfirst(Auth::user()->role)) }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
+            @if (auth()->check())
+                <x-responsive-nav-link :href="route(App\Support\Roles::dashboardRoute(auth()->user()->role))" :active="request()->routeIs('*dashboard')">
+                    {{ __('Dashboard') }}
                 </x-responsive-nav-link>
 
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
+                @if (auth()->user()->isLandlord())
+                    <x-responsive-nav-link :href="route('landlord.properties.index')" :active="request()->routeIs('landlord.properties.*')">
+                        {{ __('My Listings') }}
                     </x-responsive-nav-link>
-                </form>
-            </div>
+                @endif
+
+                @if (auth()->user()->isAdmin())
+                    <x-responsive-nav-link :href="route('admin.verifications.index')" :active="request()->routeIs('admin.verifications.*')">
+                        {{ __('Listings to Verify') }}
+                    </x-responsive-nav-link>
+                @endif
+            @endif
         </div>
+
+        @if (auth()->check())
+            <!-- Responsive Settings Options -->
+            <div class="pt-4 pb-1 border-t border-gray-200">
+                <div class="px-4">
+                    <div class="font-medium text-base text-brand-navy">{{ Auth::user()->name }}</div>
+                    <div class="font-medium text-sm text-brand-teal">{{ __(ucfirst(Auth::user()->role)) }}</div>
+                </div>
+
+                <div class="mt-3 space-y-1">
+                    <x-responsive-nav-link :href="route('profile.edit')">
+                        {{ __('Profile') }}
+                    </x-responsive-nav-link>
+
+                    <!-- Authentication -->
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+
+                        <x-responsive-nav-link :href="route('logout')"
+                                onclick="event.preventDefault();
+                                            this.closest('form').submit();">
+                            {{ __('Log Out') }}
+                        </x-responsive-nav-link>
+                    </form>
+                </div>
+            </div>
+        @else
+            <div class="pt-4 pb-3 border-t border-gray-200 px-4 flex flex-col gap-3">
+                <a href="{{ route('login') }}" class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold text-brand-teal border border-brand-teal/30 hover:bg-teal-50 transition">
+                    {{ __('Log in') }}
+                </a>
+                <a href="{{ route('register') }}" class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-orange hover:bg-brand-orange-dark transition">
+                    {{ __('Sign up') }}
+                </a>
+            </div>
+        @endif
     </div>
 </nav>

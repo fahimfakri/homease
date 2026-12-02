@@ -39,6 +39,24 @@
                 </div>
             </div>
 
+            @if ($roleArea === 'tenant')
+                <div class="mt-6 bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100">
+                    <div class="p-6 sm:p-8 text-center">
+                        <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-teal-50 text-brand-teal">
+                            <svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                            </svg>
+                        </span>
+                        <h3 class="mt-4 text-lg font-bold text-brand-navy">{{ __('Ready to find your next home?') }}</h3>
+                        <p class="mt-1 text-sm text-gray-500">{{ __('Search verified rooms, apartments and houses across Malaysia.') }}</p>
+                        <a href="{{ route('properties.index') }}"
+                           class="mt-6 inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-full bg-brand-orange text-white text-sm font-semibold hover:bg-brand-orange-dark transition">
+                            {{ __('Browse homes') }}
+                        </a>
+                    </div>
+                </div>
+            @endif
+
             @if ($isLandlord)
                 <div class="mt-6 grid gap-6 sm:grid-cols-2">
                     <a href="{{ route('landlord.properties.index') }}"

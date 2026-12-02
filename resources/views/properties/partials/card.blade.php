@@ -1,0 +1,75 @@
+@php
+    $image = $property->firstImage();
+    $price = 'RM '.number_format((float) $property->price_per_month, 0);
+@endphp
+
+<a href="{{ route('properties.show', $property) }}"
+   class="group bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100 hover:shadow-md hover:border-brand-teal/40 transition flex flex-col">
+    <!-- First photo -->
+    <div class="relative h-48 bg-gray-100">
+        @if ($image)
+            <img src="{{ Storage::url($image->path) }}" alt="{{ $property->title }}"
+                 class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" loading="lazy">
+        @else
+            <div class="w-full h-full flex items-center justify-center text-gray-400">
+                <svg class="w-12 h-12" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 21h16.5A1.5 1.5 0 0 0 21.75 19.5V4.5A1.5 1.5 0 0 0 20.25 3H3.75A1.5 1.5 0 0 0 2.25 4.5v15A1.5 1.5 0 0 0 3.75 21Z" />
+                </svg>
+            </div>
+        @endif
+
+        @if ($property->is_verified)
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 font-semibold text-xs text-brand-teal uppercase tracking-wider shadow-sm">
+                <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+                {{ __('Verified') }}
+            </span>
+        @endif
+
+        @if ($property->is_sample)
+            <span class="absolute top-3 right-3 inline-flex items-center rounded-full bg-brand-navy/85 px-3 py-1 font-semibold text-xs text-white uppercase tracking-wider shadow-sm">
+                {{ __('Sample') }}
+            </span>
+        @endif
+
+        <span class="absolute bottom-3 left-3 text-lg font-extrabold text-white drop-shadow-md">
+            {{ $price }}<span class="text-sm font-medium"> / {{ __('month') }}</span>
+        </span>
+    </div>
+
+    <div class="p-5 flex flex-col flex-1">
+        <h3 class="text-base font-bold text-brand-navy line-clamp-2 group-hover:text-brand-teal transition">
+            {{ $property->title }}
+        </h3>
+
+        <p class="mt-1 text-sm text-gray-500 line-clamp-1">
+            {{ $property->city }}, {{ $property->state }}
+        </p>
+
+        <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+            <span class="inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-brand-teal" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.95-8.25c.46-.42 1.14-.42 1.6 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
+                </svg>
+                {{ ucfirst($property->type) }}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-brand-teal" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z" />
+                </svg>
+                {{ $property->bedrooms }} {{ __('bed') }}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-brand-teal" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z" />
+                </svg>
+                {{ $property->bathrooms }} {{ __('bath') }}
+            </span>
+        </div>
+
+        <p class="mt-3 text-sm font-semibold text-brand-teal">
+            {{ __('View details') }} &rarr;
+        </p>
+    </div>
+</a>

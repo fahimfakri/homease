@@ -15,7 +15,7 @@
         @endif
     </head>
     <body class="font-sans text-brand-navy antialiased">
-        <nav class="bg-white border-b border-gray-100">
+        <nav class="bg-white border-b border-gray-100 sticky top-0 z-40">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16 items-center">
                     <a href="/" class="flex items-center gap-2">
@@ -26,15 +26,19 @@
                     </a>
 
                     <div class="flex items-center gap-3">
+                        <a href="{{ route('properties.index') }}" class="hidden sm:inline-flex items-center min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold text-brand-teal hover:text-brand-teal-dark transition">
+                            {{ __('Find a home') }}
+                        </a>
+
                         @if (auth()->check())
-                            <a href="{{ route(App\Support\Roles::dashboardRoute(auth()->user()->role) ?? 'login') }}" class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-orange hover:bg-brand-orange-dark transition">
+                            <a href="{{ route(App\Support\Roles::dashboardRoute(auth()->user()->role) ?? 'login') }}" class="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-orange hover:bg-brand-orange-dark transition">
                                 {{ __('Go to dashboard') }}
                             </a>
                         @else
-                            <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-lg text-sm font-semibold text-brand-teal hover:text-brand-teal-dark transition">
+                            <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold text-brand-teal hover:text-brand-teal-dark transition">
                                 {{ __('Log in') }}
                             </a>
-                            <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-orange hover:bg-brand-orange-dark transition">
+                            <a href="{{ route('register') }}" class="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-orange hover:bg-brand-orange-dark transition">
                                 {{ __('Sign up') }}
                             </a>
                         @endif
@@ -44,7 +48,8 @@
         </nav>
 
         <main class="bg-gray-50">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+            <!-- Hero + search -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-24">
                 <div class="text-center">
                     <span class="inline-flex items-center rounded-full bg-teal-50 px-3 py-1 font-semibold text-xs text-brand-teal uppercase tracking-wider">
                         {{ __('Malaysia') }}
@@ -55,22 +60,49 @@
                     <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
                         {{ __('Verified rooms, houses and apartments across Malaysia, priced in RM per month. Built for students, families and landlords.') }}
                     </p>
-                    <div class="mt-8 flex flex-col sm:flex-row justify-center gap-4">
-                        @if (auth()->check())
-                            <a href="{{ route(App\Support\Roles::dashboardRoute(auth()->user()->role) ?? 'login') }}" class="px-6 py-3 rounded-lg font-semibold text-white bg-brand-orange hover:bg-brand-orange-dark transition">
-                                {{ __('Go to dashboard') }}
-                            </a>
-                        @else
-                            <a href="{{ route('register') }}" class="px-6 py-3 rounded-lg font-semibold text-white bg-brand-orange hover:bg-brand-orange-dark transition">
-                                {{ __("I'm looking for a place") }}
-                            </a>
-                            <a href="{{ route('register') }}" class="px-6 py-3 rounded-lg font-semibold text-brand-teal bg-white border border-brand-teal/30 hover:bg-teal-50 transition">
-                                {{ __("I'm renting out a place") }}
-                            </a>
-                        @endif
-                    </div>
+                </div>
+
+                <div class="mt-10 max-w-5xl mx-auto bg-white rounded-2xl shadow-md border border-gray-100 p-6 sm:p-8">
+                    @include('properties.partials.search-form', ['idPrefix' => 'home'])
                 </div>
             </div>
+
+            <!-- Newest listings -->
+            @if ($properties->isNotEmpty())
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+                    <div class="flex items-end justify-between">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy">
+                                {{ __('Newest verified homes') }}
+                            </h2>
+                            <p class="mt-1 text-sm text-gray-600">
+                                {{ __('Fresh listings, checked by the HomeEase team.') }}
+                            </p>
+                        </div>
+                        <a href="{{ route('properties.index') }}" class="hidden sm:inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-full font-semibold text-brand-teal bg-white border border-brand-teal/30 hover:bg-teal-50 transition">
+                            {{ __('Browse all homes') }}
+                        </a>
+                    </div>
+
+                    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        @foreach ($properties as $property)
+                            @include('properties.partials.card', ['property' => $property])
+                        @endforeach
+                    </div>
+
+                    <div class="mt-10 text-center sm:hidden">
+                        <a href="{{ route('properties.index') }}" class="inline-flex items-center min-h-[44px] px-6 py-3 rounded-full font-semibold text-brand-teal bg-white border border-brand-teal/30 hover:bg-teal-50 transition">
+                            {{ __('Browse all homes') }}
+                        </a>
+                    </div>
+                </div>
+            @endif
         </main>
+
+        <footer class="bg-white border-t border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-sm text-gray-500">
+                {{ config('app.name', 'HomeEase') }} — {{ __('Verified homes across Malaysia') }}
+            </div>
+        </footer>
     </body>
 </html>
