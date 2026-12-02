@@ -13,7 +13,7 @@ class PropertyPolicy
      */
     public function view(User $user, Property $property): bool
     {
-        return $property->landlord_id === $user->id || $user->role === Roles::ADMIN;
+        return $user->is($property->landlord) || $user->role === Roles::ADMIN;
     }
 
     /**
@@ -21,7 +21,7 @@ class PropertyPolicy
      */
     public function update(User $user, Property $property): bool
     {
-        return $property->landlord_id === $user->id;
+        return $user->is($property->landlord);
     }
 
     /**
@@ -29,6 +29,6 @@ class PropertyPolicy
      */
     public function delete(User $user, Property $property): bool
     {
-        return $property->landlord_id === $user->id;
+        return $user->is($property->landlord);
     }
 }

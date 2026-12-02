@@ -13,6 +13,14 @@ class PropertyImage extends Model
         'sort_order',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'property_id' => 'integer',
+            'sort_order' => 'integer',
+        ];
+    }
+
     public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class);

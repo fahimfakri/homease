@@ -43,6 +43,7 @@ class Property extends Model
     protected function casts(): array
     {
         return [
+            'landlord_id' => 'integer',
             'price_per_month' => 'decimal:2',
             'available_from' => 'date',
             'is_verified' => 'boolean',
