@@ -166,6 +166,85 @@
                         <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">{{ __('Listed by') }}</p>
                         <p class="mt-1 text-lg font-bold text-brand-navy">{{ $firstName }}</p>
 
+                        @if (auth()->user()?->isTenant())
+                            @if (session('error'))
+                                <div class="mt-5 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-600">
+                                    {{ session('error') }}
+                                </div>
+                            @endif
+                            @if ($pendingRequest)
+                                <div class="mt-5 rounded-2xl bg-teal-50 border border-brand-teal/20 px-5 py-4">
+                                    <p class="flex items-center gap-2 text-sm font-semibold text-brand-teal">
+                                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                        </svg>
+                                        {{ __('Request sent — Pending') }}
+                                    </p>
+                                    <p class="mt-1 text-xs text-teal-800/80">
+                                        {{ __('The landlord will review your request and get back to you soon.') }}
+                                    </p>
+                                    <a href="{{ route('tenant.requests.index') }}"
+                                       class="mt-3 inline-flex items-center justify-center w-full min-h-[44px] px-6 py-3 rounded-full border border-brand-teal text-brand-teal text-sm font-semibold hover:bg-white transition">
+                                        {{ __('View my requests') }}
+                                    </a>
+                                </div>
+                            @elseif ($property->is_verified && $property->status === 'available')
+                                <div class="mt-5" x-data="{ submitting: false }">
+                                    <form method="POST" action="{{ route('tenant.requests.store', $property) }}" class="space-y-4">
+                                        @csrf
+
+                                        <div>
+                                            <x-input-label for="move_in_date" :value="__('Move-in date')" />
+                                            <x-text-input id="move_in_date" name="move_in_date" type="date"
+                                                          :value="old('move_in_date')" required
+                                                          class="mt-1 block w-full" />
+                                            @error('move_in_date') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+
+                                        <div>
+                                            <x-input-label for="duration_months" :value="__('Duration (months)')" />
+                                            <select id="duration_months" name="duration_months" required
+                                                    class="mt-1 block w-full border-gray-300 focus:border-brand-teal focus:ring-brand-teal rounded-md shadow-sm">
+                                                @for ($months = 1; $months <= 24; $months++)
+                                                    <option value="{{ $months }}" @selected(old('duration_months') == $months)>{{ $months }}</option>
+                                                @endfor
+                                            </select>
+                                            @error('duration_months') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+
+                                        <div>
+                                            <x-input-label for="message" :value="__('Message to the landlord (optional)')" />
+                                            <textarea id="message" name="message" rows="4" maxlength="1000"
+                                                      class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-brand-teal focus:ring-brand-teal"
+                                                      placeholder="{{ __('Tell the landlord a little about yourself...') }}">{{ old('message') }}</textarea>
+                                            @error('message') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+
+                                        <p class="text-xs text-gray-500 flex items-start gap-1.5">
+                                            <svg class="w-4 h-4 shrink-0 mt-0.5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                                            </svg>
+                                            {{ __('Your name and phone number will be shared with the landlord.') }}
+                                        </p>
+
+                                        <button type="submit" x-on:click="submitting = true"
+                                                x-bind:disabled="submitting"
+                                                x-bind:class="submitting ? 'opacity-60 cursor-not-allowed' : ''"
+                                                class="inline-flex items-center justify-center w-full min-h-[44px] px-6 py-3 rounded-full font-semibold text-white bg-brand-orange hover:bg-brand-orange-dark transition">
+                                            <span x-show="! submitting">{{ __('Request to rent') }}</span>
+                                            <span x-show="submitting" x-cloak class="inline-flex items-center gap-2">
+                                                <svg class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                </svg>
+                                                {{ __('Sending...') }}
+                                            </span>
+                                        </button>
+                                    </form>
+                                </div>
+                            @endif
+                        @endif
+
                         <div class="mt-5">
                             @auth
                                 <a href="{{ $waLink }}" target="_blank" rel="noopener"

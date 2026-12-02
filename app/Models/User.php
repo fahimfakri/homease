@@ -50,4 +50,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Property::class, 'landlord_id');
     }
+
+    public function rentalRequests()
+    {
+        return $this->hasMany(RentalRequest::class, 'tenant_id');
+    }
 }

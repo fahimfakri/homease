@@ -3,8 +3,10 @@
 use App\Http\Controllers\Admin\ListingVerificationController;
 use App\Http\Controllers\Landlord\PropertyController;
 use App\Http\Controllers\Landlord\PropertyImageController;
+use App\Http\Controllers\Landlord\RequestsController as LandlordRequestsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\PropertyController as PublicPropertyController;
+use App\Http\Controllers\Tenant\RequestsController as TenantRequestsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicPropertyController::class, 'home'])->name('home');
@@ -16,6 +18,11 @@ Route::get('/properties/{property}', [PublicPropertyController::class, 'show'])
     ->name('properties.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('/properties/{property}/request', [TenantRequestsController::class, 'store'])
+        ->whereNumber('property')
+        ->middleware('role:tenant')
+        ->name('tenant.requests.store');
+
     Route::get('/tenant/dashboard', function () {
         return view('dashboard', ['roleArea' => 'tenant']);
     })->middleware('role:tenant')->name('tenant.dashboard');
@@ -35,6 +42,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::delete('/property-images/{image}', [PropertyImageController::class, 'destroy'])
             ->name('landlord.property-images.destroy');
+
+        Route::get('/requests', [LandlordRequestsController::class, 'index'])
+            ->name('landlord.requests.index');
+        Route::post('/requests/{rentalRequest}/accept', [LandlordRequestsController::class, 'accept'])
+            ->name('landlord.requests.accept');
+        Route::post('/requests/{rentalRequest}/reject', [LandlordRequestsController::class, 'reject'])
+            ->name('landlord.requests.reject');
+    });
+
+    Route::middleware('role:tenant')->prefix('tenant')->group(function () {
+        Route::get('/requests', [TenantRequestsController::class, 'index'])
+            ->name('tenant.requests.index');
+        Route::post('/requests/{rentalRequest}/cancel', [TenantRequestsController::class, 'cancel'])
+            ->name('tenant.requests.cancel');
     });
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {

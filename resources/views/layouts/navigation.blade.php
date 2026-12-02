@@ -24,9 +24,19 @@
                             {{ __('Dashboard') }}
                         </x-nav-link>
 
+                        @if (auth()->user()->isTenant())
+                            <x-nav-link :href="route('tenant.requests.index')" :active="request()->routeIs('tenant.requests.*')">
+                                {{ __('My Requests') }}
+                            </x-nav-link>
+                        @endif
+
                         @if (auth()->user()->isLandlord())
                             <x-nav-link :href="route('landlord.properties.index')" :active="request()->routeIs('landlord.properties.*')">
                                 {{ __('My Listings') }}
+                            </x-nav-link>
+
+                            <x-nav-link :href="route('landlord.requests.index')" :active="request()->routeIs('landlord.requests.*')">
+                                {{ __('Requests') }}
                             </x-nav-link>
                         @endif
 
@@ -111,11 +121,21 @@
                     {{ __('Dashboard') }}
                 </x-responsive-nav-link>
 
-                @if (auth()->user()->isLandlord())
-                    <x-responsive-nav-link :href="route('landlord.properties.index')" :active="request()->routeIs('landlord.properties.*')">
-                        {{ __('My Listings') }}
-                    </x-responsive-nav-link>
-                @endif
+                    @if (auth()->user()->isTenant())
+                        <x-responsive-nav-link :href="route('tenant.requests.index')" :active="request()->routeIs('tenant.requests.*')">
+                            {{ __('My Requests') }}
+                        </x-responsive-nav-link>
+                    @endif
+
+                    @if (auth()->user()->isLandlord())
+                        <x-responsive-nav-link :href="route('landlord.properties.index')" :active="request()->routeIs('landlord.properties.*')">
+                            {{ __('My Listings') }}
+                        </x-responsive-nav-link>
+
+                        <x-responsive-nav-link :href="route('landlord.requests.index')" :active="request()->routeIs('landlord.requests.*')">
+                            {{ __('Requests') }}
+                        </x-responsive-nav-link>
+                    @endif
 
                 @if (auth()->user()->isAdmin())
                     <x-responsive-nav-link :href="route('admin.verifications.index')" :active="request()->routeIs('admin.verifications.*')">

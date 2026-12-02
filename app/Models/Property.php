@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Property extends Model
 {
-    /** @use HasFactory<\Database\Factories\PropertyFactory> */
+    /** @use HasFactory<PropertyFactory> */
     use HasFactory;
 
     public const TYPES = ['room', 'apartment', 'house'];
@@ -64,6 +65,11 @@ class Property extends Model
     public function firstImage(): ?PropertyImage
     {
         return $this->images->first();
+    }
+
+    public function rentalRequests(): HasMany
+    {
+        return $this->hasMany(RentalRequest::class);
     }
 
     /**

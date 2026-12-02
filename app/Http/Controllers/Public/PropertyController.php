@@ -4,11 +4,10 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Property;
-use App\Support\Roles;
+use App\Models\RentalRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class PropertyController extends Controller
 {
@@ -63,6 +62,13 @@ class PropertyController extends Controller
 
         $property->load(['images', 'landlord']);
 
+        $pendingRequest = $user !== null && $user->isTenant()
+            ? $property->rentalRequests()
+                ->where('tenant_id', $user->id)
+                ->where('status', RentalRequest::STATUSES[0])
+                ->first()
+            : null;
+
         $waMessage = __('Hi, I found your listing \':title\' on HomeEase and I\'m interested. Is it still available?', [
             'title' => $property->title,
         ]);
@@ -70,6 +76,7 @@ class PropertyController extends Controller
         return view('properties.show', [
             'property' => $property,
             'isPreview' => ! $property->is_verified,
+            'pendingRequest' => $pendingRequest,
             'waLink' => 'https://wa.me/'.$property->landlord->phone.'?text='.rawurlencode($waMessage),
         ]);
     }

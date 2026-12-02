@@ -6,6 +6,15 @@
     $myListings = $isLandlord ? $user->properties()->count() : null;
     $pendingVerification = $isLandlord ? $user->properties()->where('is_verified', false)->count() : null;
     $listingsToVerify = $isAdmin ? \App\Models\Property::where('is_verified', false)->count() : null;
+
+    $tenantRequests = $user->isTenant() ? $user->rentalRequests() : null;
+    $pendingRequests = $tenantRequests ? (clone $tenantRequests)->where('status', \App\Models\RentalRequest::STATUSES[0])->count() : null;
+    $acceptedRequests = $tenantRequests ? (clone $tenantRequests)->where('status', \App\Models\RentalRequest::STATUSES[1])->count() : null;
+    $newRequests = $isLandlord
+        ? \App\Models\RentalRequest::whereHas('property', fn ($query) => $query->where('landlord_id', $user->id))
+            ->where('status', \App\Models\RentalRequest::STATUSES[0])
+            ->count()
+        : null;
 @endphp
 
 <x-app-layout>
@@ -40,6 +49,22 @@
             </div>
 
             @if ($roleArea === 'tenant')
+                <div class="mt-6 grid gap-6 sm:grid-cols-2">
+                    <a href="{{ route('tenant.requests.index') }}"
+                       class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100 p-6 hover:border-brand-teal transition">
+                        <p class="text-3xl font-extrabold {{ $pendingRequests > 0 ? 'text-brand-orange' : 'text-brand-navy' }}">{{ $pendingRequests }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-600">{{ __('Pending requests') }}</p>
+                        <p class="mt-3 text-sm font-medium text-brand-teal">{{ __('My requests') }} &rarr;</p>
+                    </a>
+
+                    <a href="{{ route('tenant.requests.index') }}"
+                       class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100 p-6 hover:border-brand-teal transition">
+                        <p class="text-3xl font-extrabold {{ $acceptedRequests > 0 ? 'text-brand-teal' : 'text-brand-navy' }}">{{ $acceptedRequests }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-600">{{ __('Accepted requests') }}</p>
+                        <p class="mt-3 text-sm font-medium text-brand-teal">{{ __('My requests') }} &rarr;</p>
+                    </a>
+                </div>
+
                 <div class="mt-6 bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100">
                     <div class="p-6 sm:p-8 text-center">
                         <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-teal-50 text-brand-teal">
@@ -58,6 +83,22 @@
             @endif
 
             @if ($isLandlord)
+                <div class="mt-6 grid gap-6 sm:grid-cols-2">
+                    <a href="{{ route('landlord.requests.index') }}"
+                       class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100 p-6 hover:border-brand-teal transition">
+                        <p class="text-3xl font-extrabold {{ $newRequests > 0 ? 'text-brand-orange' : 'text-brand-navy' }}">{{ $newRequests }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-600">{{ __('New requests') }}</p>
+                        <p class="mt-3 text-sm font-medium text-brand-teal">{{ __('Review rental requests') }} &rarr;</p>
+                    </a>
+
+                    <a href="{{ route('landlord.properties.index') }}"
+                       class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100 p-6 hover:border-brand-teal transition">
+                        <p class="text-3xl font-extrabold text-brand-navy">{{ $myListings }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-600">{{ __('My listings') }}</p>
+                        <p class="mt-3 text-sm font-medium text-brand-teal">{{ __('Manage my listings') }} &rarr;</p>
+                    </a>
+                </div>
+
                 <div class="mt-6 grid gap-6 sm:grid-cols-2">
                     <a href="{{ route('landlord.properties.index') }}"
                        class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100 p-6 hover:border-brand-teal transition">
