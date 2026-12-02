@@ -44,4 +44,8 @@ php artisan boost:install
 ```
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
+
+## Project Rules
+
+- This app runs on SQL Server (pdo_sqlsrv), which returns bigint IDs as strings. Every model must cast foreign keys and IDs to `integer` and booleans to `boolean`. Never use strict `===` on raw database IDs; use `$model->is()` or casts. After building a feature, verify it against the real SQL Server database, not only the SQLite tests.
 </laravel-boost-guidelines>
