@@ -3,6 +3,7 @@
 use App\Models\Property;
 use App\Models\User;
 use App\Support\Roles;
+use App\Models\PropertyImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -174,4 +175,86 @@ test('a landlord cannot access admin verification pages', function () {
     $response = $this->actingAs($landlord)->get('/admin/verifications');
 
     $response->assertRedirect(route('landlord.dashboard', absolute: false));
+});
+
+test('the edit form keeps the save button inside the update form when photos exist', function () {
+    Storage::fake('public');
+
+    $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
+    $property = Property::factory()->for($landlord, 'landlord')->create();
+
+    for ($i = 1; $i <= 3; $i++) {
+        $property->images()->create([
+            'path' => "properties/{$property->id}/photo-{$i}.jpg",
+            'sort_order' => $i,
+        ]);
+    }
+
+    $response = $this->actingAs($landlord)->get("/landlord/properties/{$property->id}/edit");
+
+    $response->assertOk();
+
+    $html = $response->getContent();
+
+    // The update form must open BEFORE the photos grid and close AFTER the
+    // save button — no nested photo-delete <form> may close it early.
+    $updateFormPos = strpos($html, 'landlord/properties/'.$property->id.'"');
+    $firstDeleteFormPos = strpos($html, 'id="delete-photo-');
+    $saveButtonPos = strpos($html, 'Save changes');
+    $formClosePos = strrpos(substr($html, 0, strlen($html)), '</form>');
+
+    expect($updateFormPos)->toBeGreaterThan(0);
+    expect($firstDeleteFormPos)->toBeGreaterThan($updateFormPos);
+
+    // The delete-photo forms must come after the update form closes.
+    $updateFormClose = strpos($html, '</form>', $updateFormPos);
+    expect($firstDeleteFormPos)->toBeGreaterThan($updateFormClose);
+
+    // The save button must be inside the update form (before its closing tag).
+    expect($saveButtonPos)->toBeGreaterThan($updateFormPos);
+    expect($saveButtonPos)->toBeLessThan($updateFormClose);
+
+    // No form may be nested inside the update form: the photos grid must not
+    // contain a <form> tag.
+    $photosSection = substr($html, strpos($html, 'grid grid-cols-2 sm:grid-cols-3'), $updateFormClose - strpos($html, 'grid grid-cols-2 sm:grid-cols-3'));
+    expect($photosSection)->not->toContain('<form');
+});
+
+test('a landlord can update a listing with a past available_from date unchanged', function () {
+    $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
+    $property = Property::factory()->for($landlord, 'landlord')->create([
+        'available_from' => now()->subMonth()->toDateString(),
+    ]);
+
+    $response = $this->actingAs($landlord)->put("/landlord/properties/{$property->id}", validListingAttributes([
+        'title' => $property->title,
+        'description' => $property->description,
+        'type' => $property->type,
+        'price_per_month' => $property->price_per_month,
+        'state' => $property->state,
+        'city' => $property->city,
+        'area' => $property->area,
+        'bedrooms' => $property->bedrooms,
+        'bathrooms' => $property->bathrooms,
+        'furnishing' => $property->furnishing,
+        'gender_preference' => $property->gender_preference,
+        'available_from' => $property->available_from->format('Y-m-d'),
+        'status' => $property->status,
+    ]));
+
+    $response->assertRedirect(route('landlord.properties.index', absolute: false));
+    $response->assertSessionHas('status');
+
+    expect($property->fresh()->description)->toBe($property->description);
+});
+
+test('a landlord cannot set a new available_from date in the past', function () {
+    $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
+    $property = Property::factory()->for($landlord, 'landlord')->create();
+
+    $response = $this->actingAs($landlord)->put("/landlord/properties/{$property->id}", validListingAttributes([
+        'available_from' => now()->subDay()->toDateString(),
+    ]));
+
+    $response->assertSessionHasErrors('available_from');
 });

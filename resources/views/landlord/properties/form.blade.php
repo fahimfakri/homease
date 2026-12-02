@@ -186,17 +186,16 @@
                             @foreach ($property->images as $image)
                                 <div class="relative group rounded-xl overflow-hidden border border-gray-100">
                                     <img src="{{ Storage::url($image->path) }}" alt="{{ $property->title }}" class="w-full h-28 object-cover">
-                                    <form method="POST" action="{{ route('landlord.property-images.destroy', $image) }}"
-                                          onsubmit="return confirm('{{ __('Delete this photo?') }}');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                                class="absolute top-2 end-2 inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/90 text-red-600 hover:bg-white shadow">
-                                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                                            </svg>
-                                        </button>
-                                    </form>
+                                    {{-- The delete button targets a form declared AFTER the main form:
+                                         HTML forbids nested forms, which would close the main form here
+                                         and orphan the Save button. --}}
+                                    <button type="submit" form="delete-photo-{{ $image->id }}"
+                                            onclick="return confirm('{{ __('Delete this photo?') }}');"
+                                            class="absolute top-2 end-2 inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/90 text-red-600 hover:bg-white shadow">
+                                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
                                 </div>
                             @endforeach
                         </div>
@@ -229,6 +228,19 @@
                     </x-primary-button>
                 </div>
             </form>
+
+            {{-- Photo delete forms, kept OUTSIDE the main form (HTML forbids
+                 nesting). The buttons above reference them via the form attr. --}}
+            @if ($isEdit)
+                @foreach ($property->images as $image)
+                    <form id="delete-photo-{{ $image->id }}" method="POST"
+                          action="{{ route('landlord.property-images.destroy', $image) }}"
+                          class="hidden">
+                        @csrf
+                        @method('DELETE')
+                    </form>
+                @endforeach
+            @endif
         </div>
     </div>
 </x-app-layout>
