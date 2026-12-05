@@ -190,7 +190,8 @@
                                 </div>
                             @elseif ($property->is_verified && $property->status === 'available')
                                 <div class="mt-5" x-data="{ submitting: false }">
-                                    <form method="POST" action="{{ route('tenant.requests.store', $property) }}" class="space-y-4">
+                                    <form method="POST" action="{{ route('tenant.requests.store', $property) }}" class="space-y-4"
+                                          x-on:submit="submitting = true">
                                         @csrf
 
                                         <div>
@@ -227,7 +228,7 @@
                                             {{ __('Your name and phone number will be shared with the landlord.') }}
                                         </p>
 
-                                        <button type="submit" x-on:click="submitting = true"
+                                        <button type="submit"
                                                 x-bind:disabled="submitting"
                                                 x-bind:class="submitting ? 'opacity-60 cursor-not-allowed' : ''"
                                                 class="inline-flex items-center justify-center w-full min-h-[44px] px-6 py-3 rounded-full font-semibold text-white bg-brand-orange hover:bg-brand-orange-dark transition">
