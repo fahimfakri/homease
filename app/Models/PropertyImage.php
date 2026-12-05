@@ -52,6 +52,16 @@ class PropertyImage extends Model
             );
 
             $image->syncOriginal();
+        } elseif ($connection->getDriverName() === 'pgsql') {
+            // pgsql rejects raw bytes in a text parameter (invalid UTF-8), so send
+            // hex and decode it into bytea on the server.
+            $connection->statement(
+                'UPDATE '.$grammar->wrapTable('property_images')
+                .' SET '.$grammar->wrap('data').' = decode(?, \'hex\'), '.$grammar->wrap('mime_type').' = ? WHERE '.$grammar->wrap('id').' = ?',
+                [bin2hex($data), $mimeType, $image->id],
+            );
+
+            $image->syncOriginal();
         } else {
             $image->forceFill(['data' => $data, 'mime_type' => $mimeType])->save();
         }
@@ -64,7 +74,14 @@ class PropertyImage extends Model
      */
     public function data(): string
     {
-        return (string) $this->getAttributes()['data'];
+        $data = $this->getAttributes()['data'] ?? '';
+
+        // pdo_pgsql returns bytea columns as stream resources.
+        if (is_resource($data)) {
+            $data = stream_get_contents($data);
+        }
+
+        return (string) $data;
     }
 
     /**
