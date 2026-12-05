@@ -15,4 +15,9 @@ php artisan view:cache
 
 php artisan migrate --force
 
+# Free tier has no Shell access, so seed the admin on every boot; the
+# seeder is idempotent (updateOrCreate) and skips with a warning when
+# ADMIN_EMAIL/ADMIN_PASSWORD are not set.
+php artisan db:seed --class=AdminUserSeeder --force
+
 exec apache2-foreground

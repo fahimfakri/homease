@@ -48,10 +48,15 @@ Set it as the `APP_KEY` secret in Render.
 1. Apache re-binds to Render's `PORT` (default 10000)
 2. `php artisan config:cache && route:cache && view:cache`
 3. `php artisan migrate --force`
-4. Apache starts; `/up` is the health check endpoint
+4. `php artisan db:seed --class=AdminUserSeeder --force`
+5. Apache starts; `/up` is the health check endpoint
 
-The admin seeder runs only if `ADMIN_EMAIL`/`ADMIN_PASSWORD` are set; the
-sample-listings seeder refuses to run when `APP_ENV=production`.
+Because Render's free plan has no Shell access, the admin seeder runs on
+every boot instead of being run manually. It is safe to re-run: it uses
+`updateOrCreate`, so an existing admin keeps its role and only the
+password is refreshed. If `ADMIN_EMAIL`/`ADMIN_PASSWORD` are missing, it
+logs a warning and skips. The sample-listings seeder is never run in
+production (it refuses when `APP_ENV=production`).
 
 ## After the first deploy
 
