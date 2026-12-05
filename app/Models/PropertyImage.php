@@ -11,6 +11,7 @@ class PropertyImage extends Model
         'property_id',
         'path',
         'sort_order',
+        'mime_type',
     ];
 
     protected function casts(): array
@@ -24,5 +25,53 @@ class PropertyImage extends Model
     public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class);
+    }
+
+    /**
+     * URL for serving this photo; photos live in the database.
+     */
+    public function url(): string
+    {
+        return route('photos.show', $this);
+    }
+
+    /**
+     * Store the raw image bytes (sqlsrv needs hex conversion for binary
+     * parameters; its param encoding rejects raw byte strings).
+     */
+    public static function storeData(PropertyImage $image, string $data, string $mimeType): void
+    {
+        $connection = $image->getConnection();
+        $grammar = $connection->getQueryGrammar();
+
+        if ($connection->getDriverName() === 'sqlsrv') {
+            $connection->statement(
+                'UPDATE '.$grammar->wrapTable('property_images')
+                .' SET '.$grammar->wrap('data').' = CONVERT(VARBINARY(MAX), ?, 1), '.$grammar->wrap('mime_type').' = ? WHERE '.$grammar->wrap('id').' = ?',
+                ['0x'.bin2hex($data), $mimeType, $image->id],
+            );
+
+            $image->syncOriginal();
+        } else {
+            $image->forceFill(['data' => $data, 'mime_type' => $mimeType])->save();
+        }
+    }
+
+    /**
+     * Raw image bytes from the database.
+     * Note: sqlsrv returns varbinary(max) as raw bytes, pgsql/sqlite as streams
+     * or strings — all normalized to string by Eloquent's attribute access.
+     */
+    public function data(): string
+    {
+        return (string) $this->getAttributes()['data'];
+    }
+
+    /**
+     * mime_type is stored next to the data column.
+     */
+    public function mimeType(): string
+    {
+        return (string) $this->getAttributes()['mime_type'] ?: 'image/jpeg';
     }
 }

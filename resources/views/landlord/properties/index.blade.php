@@ -42,7 +42,7 @@
                                 <!-- First photo -->
                                 <div class="sm:w-56 h-44 sm:h-auto bg-gray-100 shrink-0">
                                     @if ($image = $property->firstImage())
-                                        <img src="{{ Storage::url($image->path) }}" alt="{{ $property->title }}"
+                                        <img src="{{ $image->url() }}" alt="{{ $property->title }}"
                                              class="w-full h-full object-cover">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-gray-400">

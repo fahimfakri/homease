@@ -1,0 +1,65 @@
+# Render blueprint — free tier.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Secrets to set once in the Render dashboard (not synced from this file):
+#   APP_KEY, ADMIN_EMAIL, ADMIN_PASSWORD
+services:
+  - type: web
+    name: homease
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: HomeEase
+      - key: APP_ENV
+        value: production
+      - key: APP_KEY
+        sync: false
+      - key: APP_DEBUG
+        value: false
+      - key: APP_TIMEZONE
+        value: Asia/Kuala_Lumpur
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: homease-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: homease-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: homease-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: homease-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: homease-db
+          property: password
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: MAIL_MAILER
+        value: log
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: homease-db
+    databaseName: homease
+    plan: free

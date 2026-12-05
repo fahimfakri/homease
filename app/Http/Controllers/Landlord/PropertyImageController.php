@@ -7,7 +7,6 @@ use App\Models\PropertyImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 
 class PropertyImageController extends Controller
 {
@@ -19,8 +18,6 @@ class PropertyImageController extends Controller
         $property = $image->property;
 
         Gate::authorize('update', $property);
-
-        Storage::disk('public')->delete($image->path);
 
         $image->delete();
 

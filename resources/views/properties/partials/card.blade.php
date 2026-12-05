@@ -8,7 +8,7 @@
     <!-- First photo -->
     <div class="relative h-48 bg-gray-100">
         @if ($image)
-            <img src="{{ Storage::url($image->path) }}" alt="{{ $property->title }}"
+            <img src="{{ $image->url() }}" alt="{{ $property->title }}"
                  class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" loading="lazy">
         @else
             <div class="w-full h-full flex items-center justify-center text-gray-400">

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ListingVerificationController;
 use App\Http\Controllers\Landlord\PropertyController;
 use App\Http\Controllers\Landlord\PropertyImageController;
 use App\Http\Controllers\Landlord\RequestsController as LandlordRequestsController;
+use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\PropertyController as PublicPropertyController;
 use App\Http\Controllers\Tenant\RequestsController as TenantRequestsController;
@@ -16,6 +17,11 @@ Route::get('/properties', [PublicPropertyController::class, 'index'])->name('pro
 Route::get('/properties/{property}', [PublicPropertyController::class, 'show'])
     ->whereNumber('property')
     ->name('properties.show');
+
+// Photos are stored in the database and served through this cached route.
+Route::get('/photos/{image}', PhotoController::class)
+    ->whereNumber('image')
+    ->name('photos.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/properties/{property}/request', [TenantRequestsController::class, 'store'])

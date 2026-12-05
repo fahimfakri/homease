@@ -8,6 +8,7 @@ use App\Models\RentalRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PropertyController extends Controller
 {
@@ -93,9 +94,7 @@ class PropertyController extends Controller
             ->where('status', Property::STATUSES[0]);
 
         if ($filters['location'] !== '') {
-            // Escape SQL Server LIKE wildcards so user input is matched literally.
-            $location = str_replace(['\\', '%', '_', '['], ['\\\\', '\\%', '\\_', '\\['], $filters['location']);
-            $like = "%{$location}%";
+            $like = '%'.escapeLikeWildcards($filters['location']).'%';
 
             $query->where(function (Builder $q) use ($like) {
                 $q->whereRaw('state LIKE ? ESCAPE \'\\\'', [$like])
@@ -143,5 +142,21 @@ class PropertyController extends Controller
         return array_key_exists($request->input('sort'), self::SORTS)
             ? (string) $request->input('sort')
             : 'newest';
+    }
+}
+
+if (! function_exists('escapeLikeWildcards')) {
+    /**
+     * Escape LIKE wildcards so user input is matched literally.
+     * '\' '%' '_' everywhere; '[' additionally on SQL Server, where it
+     * is a wildcard only inside a character class.
+     */
+    function escapeLikeWildcards(string $value): string
+    {
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+
+        return DB::connection()->getDriverName() === 'sqlsrv'
+            ? str_replace('[', '\\[', $escaped)
+            : $escaped;
     }
 }

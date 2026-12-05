@@ -33,7 +33,7 @@
                 <div class="lg:col-span-2 space-y-8">
                     <!-- Gallery -->
                     <div x-data="{
-                        photos: @js($photos->map(fn ($image) => Storage::url($image->path))->values()->all()),
+                        photos: @js($photos->map(fn ($image) => $image->url())->values()->all()),
                         current: 0,
                         next() { if (this.photos.length) this.current = (this.current + 1) % this.photos.length },
                         prev() { if (this.photos.length) this.current = (this.current - 1 + this.photos.length) % this.photos.length },
@@ -93,7 +93,7 @@
                                     <button type="button" @click="select({{ $index }})"
                                             :class="current === {{ $index }} ? 'ring-2 ring-brand-teal rounded-xl' : 'opacity-70 hover:opacity-100 rounded-xl transition'"
                                             class="shrink-0 w-20 h-16" aria-label="{{ __('View photo :number', ['number' => $index + 1]) }}">
-                                        <img src="{{ Storage::url($image->path) }}" alt=""
+                                        <img src="{{ $image->url() }}" alt=""
                                              class="w-full h-full object-cover rounded-xl">
                                     </button>
                                 @endforeach

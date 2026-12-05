@@ -38,7 +38,7 @@
                                 <div class="sm:w-64 sm:shrink-0 h-48 sm:h-auto bg-gray-100">
                                     <a href="{{ route('properties.show', $property) }}" class="block w-full h-full">
                                         @if ($image)
-                                            <img src="{{ Storage::url($image->path) }}" alt="{{ $property->title }}"
+                                            <img src="{{ $image->url() }}" alt="{{ $property->title }}"
                                                  class="w-full h-full object-cover" loading="lazy">
                                         @else
                                             <div class="w-full h-full flex items-center justify-center text-gray-400">

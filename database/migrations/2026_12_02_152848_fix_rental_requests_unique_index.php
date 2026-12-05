@@ -19,10 +19,10 @@ return new class extends Migration
         });
 
         // Replace it with a partial unique index that only guards pending requests.
-        // SQL Server needs a filtered index; SQLite uses a partial index with the
-        // same effect. Both are written as raw DDL because the schema builder has
-        // no cross-database filtered-index support.
-        DB::statement('CREATE UNIQUE INDEX rental_requests_one_pending_per_property ON rental_requests (property_id, tenant_id) WHERE status = \'pending\'');
+        // SQL Server needs a filtered index; SQLite and PostgreSQL use a partial
+        // index with the same effect. All are raw DDL because the schema builder
+        // has no cross-database filtered-index support.
+        DB::statement("CREATE UNIQUE INDEX rental_requests_one_pending_per_property ON rental_requests (property_id, tenant_id) WHERE status = 'pending'");
     }
 
     /**

@@ -30,7 +30,7 @@ return new class extends Migration
         // One pending request per (property, tenant). A filtered/partial unique
         // index — raw DDL, because the schema builder does not support filtered
         // indexes. Decided/cancelled requests stay multiple.
-        DB::statement('CREATE UNIQUE INDEX rental_requests_one_pending_per_property ON rental_requests (property_id, tenant_id) WHERE status = \'pending\'');
+        DB::statement("CREATE UNIQUE INDEX rental_requests_one_pending_per_property ON rental_requests (property_id, tenant_id) WHERE status = 'pending'");
     }
 
     /**

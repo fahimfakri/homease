@@ -1,15 +1,11 @@
 <?php
 
 use App\Models\Property;
-use App\Models\PropertyImage;
 use App\Models\User;
 use App\Support\Roles;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 test('landlord listing pages render', function () {
-    Storage::fake('public');
-
     $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
 
     $this->actingAs($landlord)->post('/landlord/properties', [

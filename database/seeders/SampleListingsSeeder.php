@@ -16,6 +16,12 @@ class SampleListingsSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->environment('production')) {
+            $this->command?->warn('SampleListingsSeeder skipped: sample data is not allowed in production.');
+
+            return;
+        }
+
         $landlord = User::updateOrCreate(
             ['email' => 'sample.landlord@homease.test'],
             [

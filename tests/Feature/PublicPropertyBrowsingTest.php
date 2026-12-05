@@ -3,7 +3,6 @@
 use App\Models\Property;
 use App\Models\User;
 use App\Support\Roles;
-use Illuminate\Support\Facades\Storage;
 
 function verifiedListing(array $overrides = []): Property
 {
@@ -165,8 +164,6 @@ test('the search empty state is shown when nothing matches', function () {
 });
 
 test('a guest can view a verified listing detail page', function () {
-    Storage::fake('public');
-
     $landlord = User::factory()->create([
         'role' => Roles::LANDLORD,
         'name' => 'Tan Wei Ming',

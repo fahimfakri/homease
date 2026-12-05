@@ -31,7 +31,7 @@
                                     @if ($property->images->isNotEmpty())
                                         <div class="grid grid-cols-3 lg:grid-cols-2 gap-1 p-1">
                                             @foreach ($property->images->take(6) as $image)
-                                                <img src="{{ Storage::url($image->path) }}" alt="{{ $property->title }}"
+                                                <img src="{{ $image->url() }}" alt="{{ $property->title }}"
                                                      class="w-full h-24 lg:h-28 object-cover rounded-lg">
                                             @endforeach
                                         </div>

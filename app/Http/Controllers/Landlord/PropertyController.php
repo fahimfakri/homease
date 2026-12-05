@@ -6,15 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PropertyRequest;
 use App\Models\Property;
 use App\Models\PropertyImage;
+use App\Services\ImageProcessor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PropertyController extends Controller
 {
     public const MAX_PHOTOS = 6;
+
+    public function __construct(private readonly ImageProcessor $images) {}
 
     /**
      * Display the landlord's listings.
@@ -104,10 +106,6 @@ class PropertyController extends Controller
     {
         Gate::authorize('delete', $property);
 
-        foreach ($property->images as $image) {
-            Storage::disk('public')->delete($image->path);
-        }
-
         $property->delete();
 
         return redirect()
@@ -144,12 +142,17 @@ class PropertyController extends Controller
         $nextOrder = (int) $property->images()->max('sort_order') + 1;
 
         foreach ($photos as $photo) {
-            $path = $photo->store("properties/{$property->id}", 'public');
+            $processed = $this->images->process($photo);
 
-            $property->images()->create([
-                'path' => $path,
+            $image = $property->images()->create([
+                'path' => "properties/{$property->id}/".$photo->hashName(),
                 'sort_order' => $nextOrder++,
+                'mime_type' => $processed['mime_type'],
             ]);
+
+            // Render's free filesystem is wiped on restarts, so the image
+            // bytes live in the database, not on disk.
+            PropertyImage::storeData($image, $processed['data'], $processed['mime_type']);
         }
     }
 }

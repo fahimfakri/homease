@@ -185,7 +185,7 @@
                         <div class="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-4">
                             @foreach ($property->images as $image)
                                 <div class="relative group rounded-xl overflow-hidden border border-gray-100">
-                                    <img src="{{ Storage::url($image->path) }}" alt="{{ $property->title }}" class="w-full h-28 object-cover">
+                                    <img src="{{ $image->url() }}" alt="{{ $property->title }}" class="w-full h-28 object-cover">
                                     {{-- The delete button targets a form declared AFTER the main form:
                                          HTML forbids nested forms, which would close the main form here
                                          and orphan the Save button. --}}

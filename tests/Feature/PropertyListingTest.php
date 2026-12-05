@@ -3,9 +3,7 @@
 use App\Models\Property;
 use App\Models\User;
 use App\Support\Roles;
-use App\Models\PropertyImage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Base data for a valid listing submission.
@@ -43,8 +41,6 @@ test('a landlord can create a listing', function () {
 });
 
 test('a landlord can upload photos when creating a listing', function () {
-    Storage::fake('public');
-
     $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
 
     $this->actingAs($landlord)->post('/landlord/properties', validListingAttributes([
@@ -54,12 +50,33 @@ test('a landlord can upload photos when creating a listing', function () {
     $property = Property::where('landlord_id', $landlord->id)->firstOrFail();
 
     expect($property->images)->toHaveCount(1);
-    Storage::disk('public')->assertExists($property->firstImage()->path);
+    expect($property->firstImage()->data())->not->toBe('');
+    expect(strlen($property->firstImage()->data()))->toBeLessThan(300 * 1024);
+
+    // The photo is served through the cached route with the right type.
+    $response = $this->get(route('photos.show', $property->firstImage()));
+    $response->assertOk();
+    $response->assertHeader('Content-Type', $property->firstImage()->mimeType());
+    expect($response->getContent())->not->toBe('');
+});
+
+test('uploaded photos are downscaled to at most 1280 pixels wide', function () {
+    $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
+
+    $wide = UploadedFile::fake()->image('wide.jpg', 2000, 1000);
+
+    $this->actingAs($landlord)->post('/landlord/properties', validListingAttributes([
+        'photos' => [$wide],
+    ]));
+
+    $property = Property::where('landlord_id', $landlord->id)->firstOrFail();
+
+    $image = imagecreatefromstring($property->firstImage()->data());
+    expect(imagesx($image))->toBeLessThanOrEqual(1280);
+    imagedestroy($image);
 });
 
 test('a landlord cannot upload more than 6 photos', function () {
-    Storage::fake('public');
-
     $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
 
     $photos = [];
@@ -178,8 +195,6 @@ test('a landlord cannot access admin verification pages', function () {
 });
 
 test('the edit form keeps the save button inside the update form when photos exist', function () {
-    Storage::fake('public');
-
     $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
     $property = Property::factory()->for($landlord, 'landlord')->create();
 
