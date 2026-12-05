@@ -6,7 +6,7 @@ if [ -z "$PORT" ]; then
     PORT=10000
 fi
 
-echo "Port $PORT" > /etc/apache2/ports.conf
+echo "Listen $PORT" > /etc/apache2/ports.conf
 sed -ri "s!<VirtualHost \*:[0-9]+>!<VirtualHost *:$PORT>!" /etc/apache2/sites-available/000-default.conf
 
 php artisan config:cache

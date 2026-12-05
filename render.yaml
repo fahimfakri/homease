@@ -43,7 +43,7 @@ services:
           name: homease-db
           property: password
       - key: DB_SSLMODE
-        value: require
+        value: prefer
       - key: SESSION_DRIVER
         value: database
       - key: CACHE_STORE

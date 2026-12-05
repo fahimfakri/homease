@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci
 
-COPY vite.config.js ./
+COPY vite.config.js tailwind.config.js postcss.config.js ./
 COPY resources resources
 COPY public public
 
@@ -22,6 +22,7 @@ WORKDIR /var/www/html
 # Server extensions, then PHP extensions: pdo_pgsql, gd, intl, zip, bcmath, opcache.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        libpq-dev \
         libicu-dev \
         libzip-dev \
         libpng-dev \
@@ -47,15 +48,19 @@ RUN a2enmod rewrite headers
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
         /etc/apache2/sites-available/000-default.conf /etc/apache2/apache2.conf
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+# Laravel routes everything through public/.htaccess, so Apache must honour it.
+RUN sed -ri 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
 
 # Composer from the official image.
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Application code.
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+# --no-scripts: artisan isn't copied yet, so package:discover runs after COPY below.
+RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --no-progress
 
 COPY . .
+RUN composer dump-autoload --optimize --no-dev --no-interaction
 COPY --from=node /app/public/build public/build
 
 # Writable storage for the framework (cache, sessions when file-based, logs).
