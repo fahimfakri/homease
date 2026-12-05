@@ -56,11 +56,12 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Application code.
 COPY composer.json composer.lock ./
-# --no-scripts: artisan isn't copied yet, so package:discover runs after COPY below.
+# --no-scripts: artisan isn't copied yet; package:discover runs at container start.
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --no-progress
 
 COPY . .
-RUN composer dump-autoload --optimize --no-dev --no-interaction
+# Package discovery boots the app, which needs runtime env vars, so it runs in start-container.sh.
+RUN composer dump-autoload --optimize --no-dev --no-interaction --no-scripts
 COPY --from=node /app/public/build public/build
 
 # Writable storage for the framework (cache, sessions when file-based, logs).
