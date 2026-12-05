@@ -113,9 +113,10 @@ return [
             'encrypt' => env('DB_ENCRYPT', 'yes'),
             'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
             // Return integer columns as PHP ints instead of strings (PDO sqlsrv default).
-            'options' => [
-                PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE => true,
-            ],
+            // Only when the SQL Server driver is installed (production on Render uses pgsql, where this constant doesn't exist).
+            'options' => extension_loaded('pdo_sqlsrv') ? [
+                constant('PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE') => true,
+            ] : [],
         ],
 
     ],
