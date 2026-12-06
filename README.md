@@ -1,71 +1,122 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-
 # HomeEase
 
-HomeEase is a web app where student and family tenants in Malaysia find verified rooms and whole houses/apartments, landlords list properties and manage rental requests, and an admin verifies landlords and listings. Prices are in RM per month.
+Students and families in Malaysia often hunt for rentals through scattered WhatsApp groups and Facebook posts, where listings are unverified, duplicated, and hard to trust. **HomeEase** brings everything into one place: landlords publish listings with photos and rent details, an admin verifies each listing before it goes public, and tenants can search, compare, contact the landlord directly on WhatsApp, and send a simple rental request — all in a few clicks.
 
-## UI Credits
+> Submitted for **ILMUcode: Jom Bina Hackathon** — Build Week, 1–8 December 2026.
 
-UI components based on Meraki UI (https://merakiui.com), MIT License.
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+## Live demo
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**https://homease-0nfg.onrender.com**
 
-## About Laravel
+Hosted on Render's free tier: the app sleeps when idle, so the **first load can take up to a minute**. Thank you for your patience!
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Tenants
+- Browse the latest admin-verified listings on the home page, or search by location, property type, maximum rent, and gender preference, with sorting by newest or price
+- View full listing details: photos, monthly rent in RM, property type (room / apartment / house), state, city, area, bedrooms, bathrooms, furnishing, gender preference, and availability date
+- Contact the landlord via a **WhatsApp button** on each listing, without exposing the landlord's number on the page
+- Send a rental request with move-in date (today or later), duration (1–24 months), and an optional message
+- Track all requests with status badges (pending / accepted / rejected / cancelled), read the landlord's reply note, and cancel a pending request
+- Message the landlord on WhatsApp once a request is accepted
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Landlords
+- Create and manage listings with up to 6 photos each (JPG/PNG/WebP, auto-compressed to ~300 KB)
+- Set rent, location, property type, rooms, furnishing, gender preference, and availability
+- Be informed when a listing is awaiting verification, or read the admin's rejection reason when one is given
+- Accept or reject rental requests with an optional note; editing key details re-triggers verification
+- Notify a tenant on WhatsApp after accepting or rejecting their request
 
-## Learning Laravel
+### Admin
+- Review every new listing at a glance with photos and landlord info before it becomes public
+- Approve or reject listings, with a required reason for rejections
+- Contact the landlord on WhatsApp if clarification is needed
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## How it works
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **Search** — the tenant searches or filters verified, available listings.
+2. **Listing** — the tenant opens a listing, checks photos, rent, and details.
+3. **WhatsApp** — questions go straight to the landlord via a WhatsApp deep link.
+4. **Request** — the tenant submits a rental request (move-in date, duration, message).
+5. **Decision** — the landlord accepts or rejects the request with an optional note.
+6. **Notification** — the tenant sees the decision and the note on their requests page, and can continue with the landlord on WhatsApp if accepted.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+New listings stay hidden from the public until an admin verifies them. The app allows only one pending request per tenant per listing.
 
-## Agentic Development
+## Tech stack
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Laravel 13** (PHP 8.3+) with **Blade** views — server-rendered, no SPA
+- **Laravel Breeze** for authentication and profile scaffolding
+- **Tailwind CSS** + **Alpine.js** for styling and interactivity
+- **Microsoft SQL Server** managed with **SSMS** for local development; **PostgreSQL** in production
+- **Docker** (multi-stage: Node/Vite build → PHP-Apache runtime) deployed on **Render**
+- Listing photos are **stored in the database** (not the filesystem), so they survive free-tier hosting restarts
+
+## Built with ILMUcode
+
+HomeEase was built during Build Week with **ILMUcode** (model: `ilmu-glm-5.3`). Highlights of what it did:
+
+- Implemented features end-to-end: roles and authorization, listing CRUD with photo uploads, admin verification workflow, rental requests with statuses, and the search/filter pages
+- Wrote the **Pest test suite** (94 tests) covering auth, role access, browsing, listings, and rental requests
+- Fixed **SQL Server / PostgreSQL compatibility**: bigint IDs returned as strings, binary photo storage per driver, LIKE-wildcard escaping, FK cascade restrictions, and driver-safe index creation
+- Deployed to **Render**: multi-stage Dockerfile, `render.yaml` blueprint, PostgreSQL setup, and environment configuration
+
+## Run locally
+
+**Prerequisites:** PHP 8.3+ with `pdo_sqlsrv`, Composer, Node.js + npm, a SQL Server instance, and Git.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/<your-username>/homease.git
+cd homease
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Edit `.env` and set your SQL Server connection (never commit real credentials):
 
-## Contributing
+```env
+DB_CONNECTION=sqlsrv
+DB_HOST=127.0.0.1
+DB_PORT=1433
+DB_DATABASE=homease
+DB_USERNAME=your_sqlsrv_user
+DB_PASSWORD=your_sqlsrv_password
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+ADMIN_EMAIL=admin@homeease.test
+ADMIN_PASSWORD=choose-a-dev-password
+```
 
-## Code of Conduct
+Then migrate, seed the admin account, and build the frontend:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan migrate
+php artisan db:seed --class=AdminUserSeeder
+npm run build
+```
 
-## Security Vulnerabilities
+Optionally add sample listings with `php artisan db:seed --class=SampleListingsSeeder` (local only). Serve the app with `php artisan serve`, register a tenant or landlord account, and log in as the seeded admin to verify listings.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Testing
 
-## License
+The test suite runs on **Pest** (default `sqlite` in-memory database, no SQL Server needed):
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php vendor/bin/pest
+```
+
+Current status: **94 tests passing, 312 assertions**, across authentication, profile, role access, public browsing, property listing management, and rental request flows.
+
+## Credits & licences
+
+- [Meraki UI](https://merakiui.com) components (MIT) — UI design basis
+- [Laravel](https://laravel.com) framework (MIT) and [Laravel Breeze](https://laravel.com/docs/starter-kits) (MIT)
+- [Tailwind CSS](https://tailwindcss.com) (MIT) with the @tailwindcss/forms plugin
+- [Alpine.js](https://alpinejs.dev) (MIT)
+- Photos in demo listings are the uploader's own or from [Unsplash](https://unsplash.com)
+
+## Author
+
+**Muhammad Fahim bin Mohamad Fakri** — solo team
+Universiti Sains Islam Malaysia (USIM)
