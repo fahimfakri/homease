@@ -28,7 +28,7 @@
                 </div>
             @endif
 
-            <div class="grid gap-8 lg:grid-cols-3">
+            <div class="grid gap-8 lg:grid-cols-3 reveal-up">
                 <!-- Left column: gallery + details -->
                 <div class="lg:col-span-2 space-y-8">
                     <!-- Gallery -->
@@ -38,12 +38,12 @@
                         next() { if (this.photos.length) this.current = (this.current + 1) % this.photos.length },
                         prev() { if (this.photos.length) this.current = (this.current - 1 + this.photos.length) % this.photos.length },
                         select(i) { this.current = i }
-                    }" class="bg-white shadow-sm rounded-2xl border border-gray-100 overflow-hidden">
+                    }" class="bg-white shadow-md shadow-gray-200/60 rounded-2xl border border-gray-100 overflow-hidden">
                         <!-- Main photo -->
                         <div class="relative bg-gray-100 aspect-[4/3]">
                             @if ($photos->isNotEmpty())
                                 <template x-for="(photo, i) in photos" :key="i">
-                                    <img x-show="current === i" :src="photo" alt="{{ $property->title }}"
+                                    <img x-show="current === i" x-transition.opacity.duration.400ms :src="photo" alt="{{ $property->title }}"
                                          class="absolute inset-0 w-full h-full object-cover">
                                 </template>
 
@@ -101,7 +101,7 @@
                                 @foreach ($photos as $index => $image)
                                     <button type="button" @click="select({{ $index }})"
                                             :class="current === {{ $index }} ? 'ring-2 ring-brand-teal rounded-xl' : 'opacity-70 hover:opacity-100 rounded-xl transition'"
-                                            class="shrink-0 w-20 h-16" aria-label="{{ __('View photo :number', ['number' => $index + 1]) }}">
+                                            class="shrink-0 w-24 h-20" aria-label="{{ __('View photo :number', ['number' => $index + 1]) }}">
                                         <img src="{{ $image->url() }}" alt=""
                                              class="w-full h-full object-cover rounded-xl">
                                     </button>

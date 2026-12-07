@@ -37,15 +37,15 @@
             @else
                 <div class="grid gap-6">
                     @foreach ($properties as $property)
-                        <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100">
+                        <div class="group bg-white overflow-hidden shadow-md shadow-gray-200/60 rounded-2xl border border-gray-100 hover:shadow-xl hover:border-brand-teal/40 transition duration-300">
                             <div class="flex flex-col sm:flex-row">
                                 <!-- First photo -->
-                                <div class="sm:w-56 h-44 sm:h-auto bg-gray-100 shrink-0">
+                                <div class="sm:w-56 h-44 sm:h-auto bg-gradient-to-br from-teal-100 via-teal-50 to-brand-navy/10 shrink-0 overflow-hidden">
                                     @if ($image = $property->firstImage())
                                         <img src="{{ $image->url() }}" alt="{{ $property->title }}"
-                                             class="w-full h-full object-cover">
+                                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                                     @else
-                                        <div class="w-full h-full flex items-center justify-center text-gray-400">
+                                        <div class="w-full h-full flex items-center justify-center text-brand-teal/40">
                                             <svg class="w-10 h-10" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 21h16.5A1.5 1.5 0 0 0 21.75 19.5V4.5A1.5 1.5 0 0 0 20.25 3H3.75A1.5 1.5 0 0 0 2.25 4.5v15A1.5 1.5 0 0 0 3.75 21Z" />
                                             </svg>

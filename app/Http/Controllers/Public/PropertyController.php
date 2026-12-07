@@ -14,7 +14,7 @@ class PropertyController extends Controller
 {
     public const PER_PAGE = 12;
 
-    public const HOME_LISTING_COUNT = 8;
+    public const HOME_LISTING_COUNT = 6;
 
     public const SORTS = [
         'newest' => 'Newest',
@@ -32,7 +32,14 @@ class PropertyController extends Controller
             ->take(self::HOME_LISTING_COUNT)
             ->get();
 
-        return view('welcome', ['properties' => $properties]);
+        return view('welcome', [
+            'properties' => $properties,
+            'stats' => [
+                'verifiedListings' => Property::query()->where('is_verified', true)->count(),
+                'landlords' => Property::query()->where('is_verified', true)->distinct()->count('landlord_id'),
+                'locations' => Property::query()->where('is_verified', true)->distinct()->count('city'),
+            ],
+        ]);
     }
 
     public function index(Request $request): View
