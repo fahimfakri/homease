@@ -163,6 +163,61 @@ test('the search empty state is shown when nothing matches', function () {
     $response->assertSee('No homes match your search');
 });
 
+test('the search page banner shows the verified listings count', function () {
+    Property::factory()->count(3)->verified()->create();
+    Property::factory()->count(2)->create(); // unverified, not counted
+    verifiedListing(['status' => 'rented']); // verified but not available, not counted
+
+    $response = $this->get('/properties');
+
+    $response->assertOk();
+    $response->assertSee('3 verified homes across Malaysia, all checked by HomeEase');
+    $response->assertSee('Find your next home');
+    $response->assertSee('Every listing is admin-verified');
+});
+
+test('the search page banner uses the singular form for one verified home', function () {
+    verifiedListing();
+
+    $response = $this->get('/properties');
+
+    $response->assertOk();
+    $response->assertSee('1 verified home across Malaysia, all checked by HomeEase');
+});
+
+test('quick filter chips link to preset searches', function () {
+    verifiedListing();
+
+    $html = $this->get('/properties')->getContent();
+
+    expect($html)->toContain('href="'.e(route('properties.index', ['type' => 'room'])).'"');
+    expect($html)->toContain('href="'.e(route('properties.index', ['type' => 'house'])).'"');
+    expect($html)->toContain('href="'.e(route('properties.index', ['type' => 'apartment'])).'"');
+    expect($html)->toContain('href="'.e(route('properties.index', ['max_rent' => '600'])).'"');
+    // Near USIM chip searches the Nilai area
+    expect($html)->toContain('location=Nilai');
+    expect($html)->toContain('href="'.e(route('properties.index', ['gender' => 'female only'])).'"');
+});
+
+test('quick filter chips keep the other active filters and toggle their own param', function () {
+    $html = $this->get('/properties?location=Nilai&max_rent=600&sort=price_asc')->getContent();
+
+    // Inactive type chip keeps location, max rent and sort
+    expect($html)->toContain('href="'.e(route('properties.index', ['location' => 'Nilai', 'max_rent' => '600', 'sort' => 'price_asc', 'type' => 'house'])).'"');
+    // Active chips (location, max rent) drop only their own param
+    expect($html)->toContain('href="'.e(route('properties.index', ['max_rent' => '600', 'sort' => 'price_asc'])).'"');
+    expect($html)->toContain('href="'.e(route('properties.index', ['location' => 'Nilai', 'sort' => 'price_asc'])).'"');
+});
+
+test('active filters show as removable chips that remove only their own param', function () {
+    $html = $this->get('/properties?location=Selangor&type=room&max_rent=1500&gender='.rawurlencode('female only'))->getContent();
+
+    expect($html)->toContain('Selangor');
+    expect($html)->toContain('Under RM 1500');
+    expect($html)->toContain('href="'.e(route('properties.index', ['type' => 'room', 'max_rent' => '1500', 'gender' => 'female only'])).'"');
+    expect($html)->toContain('href="'.e(route('properties.index', ['location' => 'Selangor', 'max_rent' => '1500', 'gender' => 'female only'])).'"');
+});
+
 test('a guest can view a verified listing detail page', function () {
     $landlord = User::factory()->create([
         'role' => Roles::LANDLORD,

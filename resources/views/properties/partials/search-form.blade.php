@@ -4,13 +4,15 @@
     $oldLocation = old('location', $filters['location'] ?? '');
     $oldMaxRent = old('max_rent', $filters['maxRent'] ?? '');
     $horizontal = $horizontal ?? false;
+    $wideLocation = $wideLocation ?? false;
+    $resetAsLink = $resetAsLink ?? false;
     $id = $idPrefix ?? 'search';
 @endphp
 
 <form method="GET" action="{{ route('properties.index') }}"
       class="{{ $horizontal ? 'flex flex-col lg:flex-row lg:items-end lg:gap-4' : 'block' }}">
     <!-- Location -->
-    <div class="{{ $horizontal ? 'flex-1 lg:max-w-[26%]' : 'lg:col-span-2' }}">
+    <div class="{{ $horizontal ? ($wideLocation ? 'lg:flex-[1.8]' : 'flex-1 lg:max-w-[26%]') : 'lg:col-span-2' }}">
         <label for="{{ $id }}-location" class="block text-xs font-bold uppercase tracking-wider text-brand-navy/70">
             {{ __('Location') }}
         </label>
@@ -70,10 +72,17 @@
         </button>
 
         @isset($showReset)
-            <a href="{{ route('properties.index') }}"
-               class="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-xl font-semibold text-brand-teal bg-white border border-brand-teal/30 hover:bg-teal-50 transition">
-                {{ __('Clear filters') }}
-            </a>
+            @if ($resetAsLink)
+                <a href="{{ route('properties.index') }}"
+                   class="inline-flex items-center text-sm font-semibold text-brand-teal hover:text-brand-teal-dark hover:underline min-h-[44px] px-2 transition">
+                    {{ __('Clear filters') }}
+                </a>
+            @else
+                <a href="{{ route('properties.index') }}"
+                   class="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-xl font-semibold text-brand-teal bg-white border border-brand-teal/30 hover:bg-teal-50 transition">
+                    {{ __('Clear filters') }}
+                </a>
+            @endif
         @endisset
     </div>
 </form>

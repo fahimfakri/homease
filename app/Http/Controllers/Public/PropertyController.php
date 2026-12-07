@@ -54,6 +54,10 @@ class PropertyController extends Controller
             'filters' => $this->filters($request),
             'sort' => $this->sort($request),
             'sorts' => self::SORTS,
+            'verifiedListingsCount' => Property::query()
+                ->where('is_verified', true)
+                ->where('status', Property::STATUSES[0])
+                ->count(),
         ]);
     }
 
