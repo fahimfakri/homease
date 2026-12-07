@@ -16,6 +16,9 @@ class PropertyController extends Controller
 {
     public const MAX_PHOTOS = 6;
 
+    /** Per-photo upload limit in kilobytes (10 MB) — photos are resized before storing. */
+    public const MAX_PHOTO_KB = 10240;
+
     public function __construct(private readonly ImageProcessor $images) {}
 
     /**
@@ -119,10 +122,18 @@ class PropertyController extends Controller
      */
     private function validatePhotos(Request $request): void
     {
-        $request->validate([
-            'photos' => ['nullable', 'array', 'max:'.self::MAX_PHOTOS],
-            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
-        ]);
+        $request->validate(
+            [
+                'photos' => ['nullable', 'array', 'max:'.self::MAX_PHOTOS],
+                'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_PHOTO_KB],
+            ],
+            [
+                'photos.*.uploaded' => __('This photo could not be uploaded. Please choose a photo under 10 MB.'),
+                'photos.*.max' => __('Each photo must be 10 MB or smaller.'),
+                'photos.*.image' => __('Photos must be JPG, PNG or WebP.'),
+                'photos.*.mimes' => __('Photos must be JPG, PNG or WebP.'),
+            ],
+        );
     }
 
     /**

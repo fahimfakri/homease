@@ -43,6 +43,10 @@ RUN apt-get update \
         opcache \
     && rm -rf /var/lib/apt/lists/*
 
+# PHP defaults (upload_max_filesize=2M, post_max_size=8M) reject normal phone
+# photos before Laravel validation runs; raise them for the listing form.
+RUN { echo "upload_max_filesize=12M"; echo "post_max_size=80M"; echo "max_file_uploads=20"; echo "memory_limit=256M"; } > /usr/local/etc/php/conf.d/uploads.ini
+
 # Apache: docroot, mod_rewrite and PORT through Apache's Listen directive.
 RUN a2enmod rewrite headers
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \

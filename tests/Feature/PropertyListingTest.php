@@ -90,6 +90,50 @@ test('a landlord cannot upload more than 6 photos', function () {
     expect(Property::count())->toBe(0);
 });
 
+test('a landlord can upload a phone-size photo (5 MB, 4000x3000)', function () {
+    $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
+
+    $big = UploadedFile::fake()->image('big.jpg', 4000, 3000)->size(5000);
+
+    $response = $this->actingAs($landlord)->post('/landlord/properties', validListingAttributes([
+        'photos' => [$big],
+    ]));
+
+    $response->assertRedirect(route('landlord.properties.index', absolute: false));
+
+    $property = Property::where('landlord_id', $landlord->id)->firstOrFail();
+
+    expect($property->images)->toHaveCount(1);
+
+    $image = imagecreatefromstring($property->firstImage()->data());
+    expect(imagesx($image))->toBeLessThanOrEqual(1280);
+    imagedestroy($image);
+});
+
+test('an 11 MB photo is rejected with the 10 MB message', function () {
+    $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
+
+    $tooBig = UploadedFile::fake()->image('huge.jpg', 4000, 3000)->size(11000);
+
+    $response = $this->actingAs($landlord)->post('/landlord/properties', validListingAttributes([
+        'photos' => [$tooBig],
+    ]));
+
+    $response->assertSessionHasErrors(['photos.0' => 'Each photo must be 10 MB or smaller.']);
+    expect(Property::where('landlord_id', $landlord->id)->exists())->toBeFalse();
+});
+
+test('a non-image photo upload is rejected with a friendly message', function () {
+    $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
+
+    $response = $this->actingAs($landlord)->post('/landlord/properties', validListingAttributes([
+        'photos' => [UploadedFile::fake()->create('notes.pdf', 100)],
+    ]));
+
+    $response->assertSessionHasErrors(['photos.0' => 'Photos must be JPG, PNG or WebP.']);
+    expect(Property::where('landlord_id', $landlord->id)->exists())->toBeFalse();
+});
+
 test('a landlord cannot edit another landlord\'s listing', function () {
     $owner = User::factory()->create(['role' => Roles::LANDLORD]);
     $other = User::factory()->create(['role' => Roles::LANDLORD]);

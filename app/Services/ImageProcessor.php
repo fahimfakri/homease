@@ -26,6 +26,11 @@ class ImageProcessor
             throw new ImageProcessingException('The photo could not be processed as an image.');
         }
 
+        if (! $this->applyExifOrientation($file, $source)) {
+            imagedestroy($source);
+            throw new ImageProcessingException('The photo could not be processed as an image.');
+        }
+
         $hasAlpha = $this->hasTransparency($source);
         [$width, $height] = [imagesx($source), imagesy($source)];
 
@@ -75,6 +80,54 @@ class ImageProcessor
             'image/webp' => @imagecreatefromwebp($content) !== false ? imagecreatefromwebp($content) : false,
             default => @imagecreatefromstring($content),
         };
+    }
+
+    /**
+     * Rotate/flip the image according to its EXIF orientation tag, so photos
+     * taken on phones appear upright. Needs the exif extension; JPEG only.
+     *
+     * @return bool false when the image could not be re-created.
+     */
+    private function applyExifOrientation(UploadedFile $file, \GdImage &$image): bool
+    {
+        if (
+            ! function_exists('exif_read_data')
+            || ! in_array($file->getMimeType(), ['image/jpeg', 'image/jpg'], true)
+        ) {
+            return true;
+        }
+
+        try {
+            $exif = @exif_read_data($file->getRealPath());
+        } catch (\Throwable) {
+            $exif = false;
+        }
+
+        $orientation = is_array($exif) && isset($exif['Orientation'])
+            ? (int) $exif['Orientation']
+            : 1;
+
+        if ($orientation <= 1 || $orientation > 8) {
+            return true;
+        }
+
+        $rotated = match ($orientation) {
+            3 => imagerotate($image, 180, 0),
+            6 => imagerotate($image, -90, 0),
+            8 => imagerotate($image, 90, 0),
+            default => $image, // 2, 4, 5, 7 (mirrored variants) are rare on phones.
+        };
+
+        if ($rotated === false) {
+            return false;
+        }
+
+        if ($rotated !== $image) {
+            imagedestroy($image);
+            $image = $rotated;
+        }
+
+        return true;
     }
 
     private function hasTransparency(\GdImage $image): bool

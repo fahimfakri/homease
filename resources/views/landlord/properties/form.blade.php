@@ -225,7 +225,7 @@
                     {{ __('Photos') }}
                 </h3>
                 <p class="mt-1 text-sm text-gray-500">
-                    {{ __('Up to :max photos (JPG, PNG or WebP, max 3 MB each).', ['max' => \App\Http\Controllers\Landlord\PropertyController::MAX_PHOTOS]) }}
+                    {{ __('Up to :max photos (JPG, PNG or WebP, max 10 MB each).', ['max' => \App\Http\Controllers\Landlord\PropertyController::MAX_PHOTOS]) }}
                 </p>
 
                 @if ($isEdit && $property->images->isNotEmpty())
@@ -246,21 +246,91 @@
                     </div>
                 @endif
 
-                {{-- Drop-zone look; the real file input stays functional and covers the zone --}}
-                <label for="photos" class="mt-6 block cursor-pointer">
-                    <span class="block rounded-2xl border-2 border-dashed border-brand-teal/40 bg-teal-50/40 px-6 py-10 text-center hover:border-brand-teal hover:bg-teal-50/70 transition">
-                        <span class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white text-brand-teal shadow-sm">
-                            <x-icon name="camera" class="w-6 h-6" />
+                {{-- Drop-zone look; the real file input stays functional and covers the zone.
+                     Previews are client-side only (URL.createObjectURL); the input
+                     name/photos[] is untouched so the submit works as before. --}}
+                <div x-data="{
+                        previews: [],
+                        maxPhotos: @js(\App\Http\Controllers\Landlord\PropertyController::MAX_PHOTOS),
+                        maxKb: @js(\App\Http\Controllers\Landlord\PropertyController::MAX_PHOTO_KB),
+                        onPick(event) {
+                            this.revoke();
+                            this.previews = Array.from(event.target.files || []).map(file => {
+                                let url = '';
+                                try { url = URL.createObjectURL(file); } catch (e) { url = ''; }
+                                return { name: file.name, size: file.size, url: url };
+                            });
+                        },
+                        revoke() {
+                            this.previews.forEach(preview => preview.url && URL.revokeObjectURL(preview.url));
+                        },
+                        destroy() {
+                            this.revoke();
+                        },
+                        formatSize(bytes) {
+                            if (bytes >= 1024 * 1024) {
+                                return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+                            }
+                            return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+                        },
+                     }"
+                     class="mt-6">
+                    <label for="photos" class="block cursor-pointer">
+                        <span class="block rounded-2xl border-2 border-dashed border-brand-teal/40 bg-teal-50/40 px-6 py-10 text-center hover:border-brand-teal hover:bg-teal-50/70 transition">
+                            <span class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white text-brand-teal shadow-sm">
+                                <x-icon name="camera" class="w-6 h-6" />
+                            </span>
+                            <span class="block mt-4 text-sm font-bold text-brand-navy">
+                                {{ $isEdit ? __('Add more photos') : __('Upload photos') }}
+                            </span>
+                            <span class="block mt-1 text-xs text-gray-500">
+                                {{ __('Drag & drop or click to choose files') }}
+                            </span>
                         </span>
-                        <span class="block mt-4 text-sm font-bold text-brand-navy">
-                            {{ $isEdit ? __('Add more photos') : __('Upload photos') }}
-                        </span>
-                        <span class="block mt-1 text-xs text-gray-500">
-                            {{ __('Drag & drop or click to choose files') }}
-                        </span>
-                    </span>
-                    <input id="photos" type="file" name="photos[]" multiple accept=".jpg,.jpeg,.png,.webp" class="sr-only" />
-                </label>
+                        <input id="photos" type="file" name="photos[]" multiple accept=".jpg,.jpeg,.png,.webp" class="sr-only"
+                               x-on:change="onPick($event)" />
+                    </label>
+
+                    <template x-if="previews.length > 0">
+                        <div>
+                            <p class="mt-4 text-sm font-semibold text-brand-navy" x-text="previews.length + (previews.length === 1 ? ' photo selected' : ' photos selected')"></p>
+
+                            <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                <template x-for="(preview, index) in previews" :key="index">
+                                    <div class="rounded-xl overflow-hidden border bg-white"
+                                         :class="preview.size > maxKb * 1024 ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-100'">
+                                        <div class="h-28 bg-gray-100 flex items-center justify-center overflow-hidden">
+                                            <template x-if="preview.url">
+                                                <img :src="preview.url" :alt="preview.name" class="w-full h-full object-cover">
+                                            </template>
+                                            <template x-if="!preview.url">
+                                                <span class="text-xs text-gray-400">{{ __('Preview unavailable') }}</span>
+                                            </template>
+                                        </div>
+                                        <p class="px-2 pt-1.5 text-xs font-medium text-gray-700 truncate" x-text="preview.name"></p>
+                                        <p class="px-2 pb-2 text-xs" 
+                                           :class="preview.size > maxKb * 1024 ? 'text-rose-600 font-semibold' : 'text-gray-400'"
+                                           x-text="formatSize(preview.size)"></p>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <template x-if="previews.some(preview => preview.size > maxKb * 1024)">
+                                <p class="mt-3 flex items-start gap-2.5 rounded-xl bg-rose-50 border border-rose-100 p-4 text-sm font-semibold text-rose-700">
+                                    <x-icon name="warning" class="w-4 h-4 shrink-0 mt-0.5" />
+                                    {{ __('Photos over 10 MB could not be uploaded. Please choose smaller photos.') }}
+                                </p>
+                            </template>
+
+                            <template x-if="previews.length > maxPhotos">
+                                <p class="mt-3 flex items-start gap-2.5 rounded-xl bg-rose-50 border border-rose-100 p-4 text-sm font-semibold text-rose-700">
+                                    <x-icon name="warning" class="w-4 h-4 shrink-0 mt-0.5" />
+                                    <span x-text="'You can only upload up to ' + maxPhotos + ' photos. Only the first ' + maxPhotos + ' will be saved.'"></span>
+                                </p>
+                            </template>
+                        </div>
+                    </template>
+                </div>
                 <x-input-error :messages="$errors->get('photos') + $errors->get('photos.*')" class="mt-2" />
 
                 @if ($isEdit && $property->is_verified)
