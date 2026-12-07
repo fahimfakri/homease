@@ -5,6 +5,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ config('app.name', 'HomeEase') }}</title>
 
+        <!-- Favicons / brand -->
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <meta property="og:image" content="{{ asset('images/brand/icon-512.png') }}">
+        <meta name="theme-color" content="#14213D">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -18,11 +25,8 @@
         <nav class="bg-white/80 backdrop-blur-md border-b border-white/40 sticky top-0 z-40">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16 items-center">
-                    <a href="/" class="flex items-center gap-2">
-                        <svg class="w-8 h-8 text-brand-teal" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.95-8.25c.46-.42 1.14-.42 1.6 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
-                        </svg>
-                        <span class="text-xl font-extrabold text-brand-teal">{{ config('app.name', 'HomeEase') }}</span>
+                    <a href="/">
+                        <x-application-logo />
                     </a>
 
                     <div class="flex items-center gap-3">
@@ -284,11 +288,8 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div class="grid gap-10 md:grid-cols-3">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <svg class="w-8 h-8 text-brand-teal-light" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.95-8.25c.46-.42 1.14-.42 1.6 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
-                            </svg>
-                            <span class="text-xl font-extrabold text-white">{{ config('app.name', 'HomeEase') }}</span>
+                        <div class="flex items-center">
+                            <x-application-logo variant="light" />
                         </div>
                         <p class="mt-3 text-sm text-white/60 max-w-xs">
                             {{ __('Verified rooms, houses and apartments across Malaysia — trust first, no agent fees.') }}

@@ -25,11 +25,8 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ $user ? route(App\Support\Roles::dashboardRoute($user->role)) : route('home') }}" class="flex items-center gap-2">
-                        <svg class="w-8 h-8 text-brand-teal-light" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.95-8.25c.46-.42 1.14-.42 1.6 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
-                        </svg>
-                        <span class="text-xl font-extrabold text-white">{{ config('app.name', 'HomeEase') }}</span>
+                    <a href="{{ $user ? route(App\Support\Roles::dashboardRoute($user->role)) : route('home') }}">
+                        <x-application-logo variant="light" />
                     </a>
                 </div>
 

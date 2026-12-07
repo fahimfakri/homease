@@ -7,6 +7,13 @@
 
         <title>{{ config('app.name', 'HomeEase') }}</title>
 
+        <!-- Favicons / brand -->
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <meta property="og:image" content="{{ asset('images/brand/icon-512.png') }}">
+        <meta name="theme-color" content="#14213D">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />

@@ -7,6 +7,13 @@
 
         <title>{{ config('app.name', 'HomeEase') }}</title>
 
+        <!-- Favicons / brand -->
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <meta property="og:image" content="{{ asset('images/brand/icon-512.png') }}">
+        <meta name="theme-color" content="#14213D">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -22,11 +29,8 @@
                 <div class="pointer-events-none absolute -bottom-32 -right-16 w-[28rem] h-[28rem] rounded-full bg-brand-orange/20 blur-3xl" aria-hidden="true"></div>
                 <div class="pointer-events-none absolute top-16 right-1/4 w-56 h-56 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
 
-                <a href="{{ route('home') }}" class="relative flex items-center gap-3">
-                    <svg class="w-11 h-11 text-brand-teal-light" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.95-8.25c.46-.42 1.14-.42 1.6 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
-                    </svg>
-                    <span class="text-2xl font-extrabold text-white">{{ config('app.name', 'HomeEase') }}</span>
+                <a href="{{ route('home') }}" class="relative flex items-center">
+                    <x-application-logo variant="light" />
                 </a>
 
                 <div class="relative">
@@ -66,11 +70,8 @@
             <div class="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-10 sm:py-16">
                 {{-- Small gradient header for mobile --}}
                 <div class="w-full sm:max-w-md lg:hidden -mx-4 sm:mx-0 mb-8 bg-gradient-to-r from-brand-teal to-brand-navy rounded-b-none sm:rounded-2xl px-6 py-7 shadow-lg shadow-brand-navy/20">
-                    <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                        <svg class="w-9 h-9 text-brand-teal-light" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.95-8.25c.46-.42 1.14-.42 1.6 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
-                        </svg>
-                        <span class="text-xl font-extrabold text-white">{{ config('app.name', 'HomeEase') }}</span>
+                    <a href="{{ route('home') }}" class="flex items-center">
+                        <x-application-logo variant="light" />
                     </a>
                     <p class="mt-2 text-sm text-white/75">{{ __('Verified homes across Malaysia.') }}</p>
                 </div>
