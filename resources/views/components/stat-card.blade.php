@@ -10,7 +10,7 @@
     $accent = $accents[$accent] ?? $accents['teal'];
 @endphp
 
-<{{ $href ? 'a' : 'div' }} {{ $href ? 'href="'.$href.'"' : '' }}
+<{{ $href ? 'a' : 'div' }} @if ($href) href="{{ $href }}" @endif
    class="group relative bg-white overflow-hidden shadow-md shadow-gray-200/60 rounded-2xl border border-gray-100 p-5 sm:p-6 {{ $href ? $accent['hover'].' hover:shadow-lg transition duration-300' : '' }}">
     <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
