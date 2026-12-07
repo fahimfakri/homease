@@ -1,4 +1,14 @@
 <x-guest-layout>
+    <div class="mb-6 flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-teal-50 text-brand-teal shrink-0">
+            <x-icon name="envelope" class="w-5 h-5" />
+        </span>
+        <div>
+            <h1 class="text-2xl font-extrabold text-brand-navy">{{ __('Forgot your password?') }}</h1>
+            <p class="mt-0.5 text-sm text-gray-500">{{ __('Let us know your email and we will send you a reset link.') }}</p>
+        </div>
+    </div>
+
     <div class="mb-4 text-sm text-gray-600">
         {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
     </div>

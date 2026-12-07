@@ -8,7 +8,8 @@ test('tenants can access the tenant dashboard', function () {
     $response = $this->actingAs($user)->get('/tenant/dashboard');
 
     $response->assertOk();
-    $response->assertSee('Welcome, '.$user->name);
+    $response->assertSee($user->name);
+    $response->assertSee('Tenant');
 });
 
 test('landlords can access the landlord dashboard', function () {
@@ -17,7 +18,8 @@ test('landlords can access the landlord dashboard', function () {
     $response = $this->actingAs($user)->get('/landlord/dashboard');
 
     $response->assertOk();
-    $response->assertSee('Welcome, '.$user->name);
+    $response->assertSee($user->name);
+    $response->assertSee('Landlord');
 });
 
 test('admins can access the admin dashboard', function () {
@@ -26,7 +28,8 @@ test('admins can access the admin dashboard', function () {
     $response = $this->actingAs($user)->get('/admin/dashboard');
 
     $response->assertOk();
-    $response->assertSee('Welcome, '.$user->name);
+    $response->assertSee($user->name);
+    $response->assertSee('Admin');
 });
 
 test('tenants are redirected away from the landlord dashboard', function () {

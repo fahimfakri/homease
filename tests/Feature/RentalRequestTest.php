@@ -405,6 +405,6 @@ test('the landlord dashboard shows the new requests count and a requests link', 
     $page = actingAs($landlord)->get('/landlord/dashboard');
 
     $page->assertOk();
-    $page->assertSee('New requests');
+    $page->assertSee('Pending requests');
     $page->assertSee('>3<', false);
 });

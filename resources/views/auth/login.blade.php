@@ -2,9 +2,14 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold text-brand-navy">{{ __('Welcome back') }}</h1>
-        <p class="mt-1 text-sm text-gray-500">{{ __('Sign in to your HomeEase account.') }}</p>
+    <div class="mb-6 flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-teal-50 text-brand-teal shrink-0">
+            <x-icon name="key" class="w-5 h-5" />
+        </span>
+        <div>
+            <h1 class="text-2xl font-extrabold text-brand-navy">{{ __('Welcome back') }}</h1>
+            <p class="mt-0.5 text-sm text-gray-500">{{ __('Sign in to your HomeEase account.') }}</p>
+        </div>
     </div>
 
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
@@ -44,7 +49,7 @@
 
         <p class="text-center text-sm text-gray-500 mt-2">
             {{ __('New to HomeEase?') }}
-            <a class="text-brand-teal hover:text-brand-teal-dark font-medium" href="{{ route('register') }}">{{ __('Create an account') }}</a>
+            <a class="text-brand-teal hover:text-brand-teal-dark font-semibold" href="{{ route('register') }}">{{ __('Create an account') }}</a>
         </p>
     </form>
 </x-guest-layout>

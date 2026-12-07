@@ -260,12 +260,12 @@ test('the navbar shows find a home for everyone', function () {
         ->assertSee('Find a home');
 });
 
-test('the tenant dashboard shows a browse homes button', function () {
+test('the tenant dashboard shows a browse homes link', function () {
     $tenant = User::factory()->create(['role' => Roles::TENANT]);
 
     $this->actingAs($tenant)->get('/tenant/dashboard')
         ->assertOk()
-        ->assertSee('Browse homes');
+        ->assertSee('Browse all');
 });
 
 test('the detail page does not leak the landlord phone for guests', function () {

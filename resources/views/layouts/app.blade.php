@@ -15,20 +15,24 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-brand-navy antialiased">
-        <div class="min-h-screen bg-gray-50">
+        <div class="min-h-screen bg-slate-50">
             @include('layouts.navigation')
 
-            <!-- Page Heading -->
+            {{-- Page heading: gradient banner with the greeting / page title --}}
             @isset($header)
-                <header class="bg-white/80 backdrop-blur-sm shadow-sm">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <header class="relative overflow-hidden bg-gradient-to-br from-brand-teal via-brand-teal-dark to-brand-navy">
+                    <div class="pointer-events-none absolute -top-24 -left-20 w-80 h-80 rounded-full bg-brand-teal-light/25 blur-3xl" aria-hidden="true"></div>
+                    <div class="pointer-events-none absolute -bottom-28 -right-16 w-[26rem] h-[26rem] rounded-full bg-brand-orange/20 blur-3xl" aria-hidden="true"></div>
+                    <div class="pointer-events-none absolute top-6 right-1/3 w-48 h-48 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></div>
+
+                    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
                         {{ $header }}
                     </div>
                 </header>
             @endisset
 
             <!-- Page Content -->
-            <main>
+            <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
                 {{ $slot }}
             </main>
         </div>

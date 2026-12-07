@@ -1,11 +1,16 @@
 <x-guest-layout>
+    <div class="mb-6 flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-teal-50 text-brand-teal shrink-0">
+            <x-icon name="sparkles" class="w-5 h-5" />
+        </span>
+        <div>
+            <h1 class="text-2xl font-extrabold text-brand-navy">{{ __('Create your account') }}</h1>
+            <p class="mt-0.5 text-sm text-gray-500">{{ __('Join HomeEase to find or list a place in Malaysia.') }}</p>
+        </div>
+    </div>
+
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
-
-        <div class="mb-2">
-            <h1 class="text-2xl font-bold text-brand-navy">{{ __('Create your account') }}</h1>
-            <p class="mt-1 text-sm text-gray-500">{{ __('Join HomeEase to find or list a place in Malaysia.') }}</p>
-        </div>
 
         <!-- Name -->
         <div>
