@@ -44,6 +44,10 @@
                             <x-nav-link :href="route('admin.verifications.index')" :active="request()->routeIs('admin.verifications.*')">
                                 {{ __('Listings to Verify') }}
                             </x-nav-link>
+
+                            <x-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
+                                {{ __('Reports') }}
+                            </x-nav-link>
                         @endif
                     @endif
                 </div>
@@ -140,6 +144,10 @@
                 @if (auth()->user()->isAdmin())
                     <x-responsive-nav-link :href="route('admin.verifications.index')" :active="request()->routeIs('admin.verifications.*')">
                         {{ __('Listings to Verify') }}
+                    </x-responsive-nav-link>
+
+                    <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
+                        {{ __('Reports') }}
                     </x-responsive-nav-link>
                 @endif
             @endif

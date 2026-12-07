@@ -166,7 +166,11 @@ test('an admin can approve a listing', function () {
     $landlord = User::factory()->create(['role' => Roles::LANDLORD]);
     $property = Property::factory()->for($landlord, 'landlord')->create(['is_verified' => false]);
 
-    $response = $this->actingAs($admin)->post("/admin/verifications/{$property->id}/approve");
+    $response = $this->actingAs($admin)->post("/admin/verifications/{$property->id}/approve", [
+        'check_phone_confirmed' => '1',
+        'check_photos_original' => '1',
+        'check_ownership_sighted' => '1',
+    ]);
 
     $response->assertRedirect(route('admin.verifications.index', absolute: false));
     expect($property->fresh()->is_verified)->toBeTrue();

@@ -88,6 +88,7 @@ class PropertyController extends Controller
 
         if ($property->is_verified && $property->changesRequireReverification($attributes)) {
             $attributes['is_verified'] = false;
+            $property->resetVerificationChecks();
         }
 
         $property->update($attributes);

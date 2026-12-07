@@ -79,6 +79,15 @@
                                 </span>
                             @endif
 
+                            @if ($property->is_verified && $property->verified_at)
+                                <div class="p-4 sm:p-6 border-b border-gray-100 bg-teal-50/50">
+                                    <p class="text-sm font-semibold text-brand-teal">{{ __('Verified by HomeEase') }}</p>
+                                    <p class="mt-0.5 text-xs text-teal-800/80">
+                                        {{ __('Phone confirmed, photos checked, ownership document sighted on :date', ['date' => $property->verified_at->format('d M Y')]) }}
+                                    </p>
+                                </div>
+                            @endif
+
                             @if ($property->is_sample)
                                 <span class="absolute top-3 right-3 inline-flex items-center rounded-full bg-brand-navy/85 px-3 py-1 font-semibold text-xs text-white uppercase tracking-wider shadow-sm">
                                     {{ __('Sample') }}
@@ -105,6 +114,14 @@
                     <div class="bg-white shadow-sm rounded-2xl border border-gray-100 p-6 sm:p-8">
                         <h3 class="text-lg font-bold text-brand-navy">{{ __('About this home') }}</h3>
                         <p class="mt-4 text-gray-600 leading-relaxed whitespace-pre-line">{{ $property->description }}</p>
+                    </div>
+
+                    <!-- How we verify landlords -->
+                    <div class="bg-white shadow-sm rounded-2xl border border-gray-100 p-6 sm:p-8">
+                        <h3 class="text-lg font-bold text-brand-navy">{{ __('How we verify landlords') }}</h3>
+                        <p class="mt-3 text-sm text-gray-600 leading-relaxed">
+                            {{ __('Before a listing is approved, our team calls or messages the landlord to confirm it, checks the photos against a reverse image search, and sights an ownership document such as an assessment tax bill or utility bill. We never store these documents, and every listing goes through these checks again if its key details change.') }}
+                        </p>
                     </div>
                 </div>
 
@@ -269,6 +286,55 @@
                             @endauth
                         </div>
                     </div>
+
+                    @if (auth()->user()?->isTenant())
+                        <!-- Report this listing -->
+                        <div class="bg-white shadow-sm rounded-2xl border border-gray-100 p-6 sm:p-8" x-data="{ open: false }">
+                            <button type="button" @click="open = ! open"
+                                    class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-red-600 transition">
+                                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                </svg>
+                                {{ __('Report this listing') }}
+                            </button>
+
+                            <div x-show="open" x-cloak class="mt-4">
+                                @if (session('report_sent'))
+                                    <div class="rounded-2xl bg-teal-50 border border-brand-teal/20 px-5 py-4">
+                                        <p class="text-sm font-semibold text-brand-teal">{{ __('Thanks, our admin will review this listing.') }}</p>
+                                    </div>
+                                @else
+                                    <form method="POST" action="{{ route('tenant.reports.store', $property) }}" class="space-y-4">
+                                        @csrf
+
+                                        <div>
+                                            <x-input-label for="reason" :value="__('Reason')" />
+                                            <select id="reason" name="reason" required
+                                                    class="mt-1 block w-full border-gray-300 focus:border-brand-orange focus:ring-brand-orange rounded-md shadow-sm">
+                                                @foreach (\App\Models\ListingReport::REASONS as $reason)
+                                                    <option value="{{ $reason }}" @selected(old('reason') === $reason)>{{ __(ucfirst($reason)) }}</option>
+                                                @endforeach
+                                            </select>
+                                            <x-input-error class="mt-2" :messages="$errors->get('reason')" />
+                                        </div>
+
+                                        <div>
+                                            <x-input-label for="details" :value="__('Details (optional)')" />
+                                            <textarea id="details" name="details" rows="3" maxlength="500"
+                                                      class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-brand-orange focus:ring-brand-orange"
+                                                      placeholder="{{ __('Tell us briefly what is wrong...') }}">{{ old('details') }}</textarea>
+                                            <x-input-error class="mt-2" :messages="$errors->get('details')" />
+                                        </div>
+
+                                        <button type="submit"
+                                                class="inline-flex items-center justify-center min-h-[44px] w-full px-6 py-3 rounded-full border border-red-200 text-red-600 text-sm font-semibold hover:bg-red-50 transition">
+                                            {{ __('Send report') }}
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

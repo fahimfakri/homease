@@ -9,6 +9,12 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <x-auth-session-status :status="session('status')" />
 
+            @if (session('error'))
+                <div class="mb-4 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-600">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             @if ($properties->isEmpty())
                 <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100">
                     <div class="p-6 sm:p-8 text-center">
@@ -82,11 +88,30 @@
                                         </a>
                                     </div>
 
-                                    <div class="mt-5 flex flex-wrap items-start gap-3">
-                                        <form method="POST" action="{{ route('admin.verifications.approve', $property) }}">
+                                    <div class="mt-5">
+                                        <form method="POST" action="{{ route('admin.verifications.approve', $property) }}"
+                                              class="rounded-xl border border-gray-100 bg-gray-50 p-4">
                                             @csrf
+                                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ __('Verification checklist') }}</p>
+                                            <div class="mt-3 space-y-2.5">
+                                                <label class="flex items-start gap-2.5 text-sm text-gray-700">
+                                                    <input type="checkbox" name="check_phone_confirmed" value="1"
+                                                           class="mt-1 w-4 h-4 rounded border-gray-300 text-brand-teal focus:ring-brand-teal">
+                                                    <span>{{ __('Called or WhatsApped the landlord and confirmed the listing') }}</span>
+                                                </label>
+                                                <label class="flex items-start gap-2.5 text-sm text-gray-700">
+                                                    <input type="checkbox" name="check_photos_original" value="1"
+                                                           class="mt-1 w-4 h-4 rounded border-gray-300 text-brand-teal focus:ring-brand-teal">
+                                                    <span>{{ __('Photos checked with a reverse image search (not copied)') }}</span>
+                                                </label>
+                                                <label class="flex items-start gap-2.5 text-sm text-gray-700">
+                                                    <input type="checkbox" name="check_ownership_sighted" value="1"
+                                                           class="mt-1 w-4 h-4 rounded border-gray-300 text-brand-teal focus:ring-brand-teal">
+                                                    <span>{{ __('Ownership document sighted (e.g. assessment tax bill, utility bill or owner authorisation letter), not stored') }}</span>
+                                                </label>
+                                            </div>
                                             <button type="submit"
-                                                    class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-brand-teal text-white text-sm font-semibold hover:bg-brand-teal-dark transition">
+                                                    class="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-brand-teal text-white text-sm font-semibold hover:bg-brand-teal-dark transition">
                                                 <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                                                 </svg>
@@ -95,6 +120,7 @@
                                         </form>
 
                                         <form method="POST" action="{{ route('admin.verifications.reject', $property) }}"
+                                              class="mt-3 flex flex-wrap items-center gap-3"
                                               class="flex flex-wrap items-center gap-3"
                                               onsubmit="return this.querySelector('[name=reason]').reportValidity();">
                                             @csrf

@@ -6,6 +6,7 @@
     $myListings = $isLandlord ? $user->properties()->count() : null;
     $pendingVerification = $isLandlord ? $user->properties()->where('is_verified', false)->count() : null;
     $listingsToVerify = $isAdmin ? \App\Models\Property::where('is_verified', false)->count() : null;
+    $openReports = $isAdmin ? \App\Models\ListingReport::where('status', 'open')->count() : null;
 
     $tenantRequests = $user->isTenant() ? $user->rentalRequests() : null;
     $pendingRequests = $tenantRequests ? (clone $tenantRequests)->where('status', \App\Models\RentalRequest::STATUSES[0])->count() : null;
@@ -123,6 +124,13 @@
                         <p class="text-3xl font-extrabold {{ $listingsToVerify > 0 ? 'text-brand-orange' : 'text-brand-navy' }}">{{ $listingsToVerify }}</p>
                         <p class="mt-1 text-sm font-semibold text-gray-600">{{ __('Listings to verify') }}</p>
                         <p class="mt-3 text-sm font-medium text-brand-teal">{{ __('Review pending listings') }} &rarr;</p>
+                    </a>
+
+                    <a href="{{ route('admin.reports.index') }}"
+                       class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-100 p-6 hover:border-brand-teal transition">
+                        <p class="text-3xl font-extrabold {{ $openReports > 0 ? 'text-brand-orange' : 'text-brand-navy' }}">{{ $openReports }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-600">{{ __('Open reports') }}</p>
+                        <p class="mt-3 text-sm font-medium text-brand-teal">{{ __('Review tenant reports') }} &rarr;</p>
                     </a>
                 </div>
             @endif
